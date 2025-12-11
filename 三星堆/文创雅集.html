@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文创雅集</title>
+    <link rel="icon" href="1.png" type="image/png" sizes="16x16">
+    <style>
+        /* 全局样式 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f0e6;
+            font-family: "SimSun", serif;
+            background-image: url("11.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+
+        .top-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 3px solid #6a7b60;
+        }
+
+        /* 导航栏 */
+        .nav-bar {
+            width: 100%;
+            height: 55px;
+            background-color: rgba(106, 123, 96, 0.95);
+            border-bottom: 2px solid #4a5b40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-bar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .nav-bar li {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .nav-bar li:not(:last-child)::after {
+            content: "⚜";
+            color: #4a5b40;
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .nav-bar a {
+            color: #f8f5e8;
+            text-decoration: none;
+            font-size: 19px;
+            padding: 15px 10px;
+            display: block;
+        }
+
+        .nav-bar a:hover {
+            color: #32CD32;
+        }
+
+        /* 文创主题介绍模块（新增）- 浅米黄色背景 */
+        .culture-intro {
+            max-width: 800px;
+            margin: 0 auto 30px;
+            padding: 25px;
+            background-color: #f9f3e6; /* 整体浅米黄色背景 */
+            border: 2px solid #2E8B57;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .culture-title {
+            text-align: center;
+            color: #8B5A2B;
+            font-size: 24px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #6a7b60;
+        }
+        .culture-core {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .product-item {
+            padding: 15px;
+            background-color: #f9f3e6; /* 单品浅米黄色背景 */
+            border-radius: 6px;
+            border-left: 4px solid #2E8B57;
+            /* 预留配图布局 */
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        /* 配图样式（替换文字占位，优化显示） */
+        .product-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 1px solid #e8e0d0;
+        }
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 保证图片填充容器，不拉伸变形 */
+        }
+        .product-text {
+            flex: 1;
+        }
+        .product-name {
+            font-weight: bold;
+            color: #2E8B57; /* 绿色用户名突出 */
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .product-desc {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        /* 照片区域（无缝循环+叠影层叠） */
+        .image-section {
+            width: 100%;
+            padding: 40px 0;
+            background: transparent;
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            height: 450px; /* 预留叠影空间 */
+        }
+        .image-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+        }
+        .slider-wrapper {
+            display: flex;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.5s ease-out;
+            /* 复制一份照片实现无缝循环 */
+            width: calc(820px * 10); 
+        }
+        /* 照片叠影效果：每张照片依次下移+透明 */
+        .slider-item {
+            width: 800px;
+            height: 400px;
+            margin-right: 20px;
+            overflow: hidden;
+            border-radius: 8px;
+            position: relative;
+            opacity: 0.7;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        /* 当前显示的照片置顶+不透明 */
+        .slider-item.active {
+            opacity: 1;
+            transform: translateY(0);
+            z-index: 5;
+        }
+        .slider-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        /* 左右按钮 */
+        .slide-btn {
+            position: absolute;
+            top: 30%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .prev-btn {
+            left: calc(50% - 450px);
+        }
+        .next-btn {
+            right: calc(50% - 450px);
+        }
+
+        /* 评论区域（浅米黄色背景+优化配色） */
+        .comment-section {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 25px;
+            background-color: #f9f3e6; /* 评论区整体浅米黄色 */
+            border: 2px solid #2E8B57; /* 绿色边框统一风格 */
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .comment-item {
+            background-color: #f9f3e6; /* 评论卡片浅米黄色 */
+            color: #333;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #8B5A2B; /* 棕褐色竖线区分评论 */
+        }
+        .comment-meta {
+            margin-bottom: 10px;
+        }
+        .comment-meta img {
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        .username {
+            font-weight: bold;
+            color: #2E8B57; /* 绿色用户名突出 */
+        }
+        .date {
+            color: #d92525;
+            margin: 0 8px;
+        }
+        .info {
+            margin-left: 5px;
+            color: #8B5A2B; /* 棕褐色辅助信息 */
+        }
+        .comment-content {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        /* 购买区域 */
+        .buy-section {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f9f3e6; /* 购买区同步浅米黄色 */
+            border: 2px solid #2E8B57;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .goods-header {
+            padding: 15px 0;
+            border-bottom: 1px dashed #6a7b60;
+        }
+        .price {
+            color: #ff3800;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .discount {
+            font-size: 14px;
+            color: #fff;
+            background: #ff3800;
+            padding: 2px 5px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+        .sales {
+            font-size: 14px;
+            color: #8B5A2B;
+            float: right;
+        }
+        .coupons {
+            margin: 10px 0;
+        }
+        .coupon-tag {
+            display: inline-block;
+            background: #ff3800;
+            color: #fff;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 2px;
+            margin-right: 5px;
+        }
+        .goods-title {
+            font-size: 16px;
+            margin: 10px 0;
+            color: #333;
+        }
+        .group-buy {
+            padding: 15px 0;
+            border-bottom: 1px dashed #6a7b60;
+        }
+        .group-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        .user-name {
+            font-size: 14px;
+            color: #2E8B57;
+        }
+        .group-status {
+            font-size: 12px;
+            color: #ff3800;
+        }
+        .join-btn {
+            background: #2E8B57; /* 绿色按钮统一风格 */
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .join-btn:hover {
+            background: #1f6e43;
+        }
+        .shop-comment-header {
+            padding: 15px 0;
+            border-bottom: 1px dashed #6a7b60;
+        }
+        .shop-comment-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+        }
+        .shop-comment-title span {
+            float: right;
+            font-size: 14px;
+            color: #8B5A2B;
+            cursor: pointer;
+        }
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .tag {
+            background: #e8e0d0; /* 浅米黄标签背景 */
+            color: #8B5A2B;
+            font-size: 14px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .tag-icon {
+            margin-right: 5px;
+        }
+        .homework-note {
+            text-align: center;
+            font-size: 12px;
+            color: #8B5A2B;
+            padding: 10px 0;
+            border-top: 1px dashed #6a7b60;
+            margin-top: 10px;
+        }
+        .buy-bar {
+            display: flex;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        .buy-btn {
+            flex: 1;
+            text-align: center;
+            line-height: 50px;
+            font-size: 16px;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .single-buy {
+            background: #2E8B57;
+        }
+        .single-buy:hover {
+            background: #1f6e43;
+        }
+        .group-buy-btn {
+            background: #ff3800;
+        }
+        .group-buy-btn:hover {
+            background: #e03000;
+        }
+
+        /* 版权区域 */
+        footer {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            font-family: '微软雅黑', sans-serif;
+            color: #ffffff;
+            background: #2E8B57;
+            border-top: 1px solid #1a3d1c;
+            margin-top: 20px;
+        }
+        footer p {
+            margin: 0;
+            line-height: 1.8;
+        }
+        footer p:last-child {
+            margin: 10px 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 红色警告弹窗 */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            width: 80%;
+            max-width: 350px;
+            background: #ff3333;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+        .modal-content .warning-title {
+            font-weight: bold;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        .modal-btn {
+            background: #fff;
+            color: #ff3333;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .footer-space {
+            height: 80px;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 70px;
+            right: 25px;
+            width: 100px;
+            height: 42px;
+            background-color: #6a7b60;
+            border: 3px solid #4a5b40;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8f5e8;
+            z-index: 998;
+        }
+        .back-to-top img {
+            width: 26px;
+            margin-right: 8px;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .culture-intro {
+                width: 90%;
+                padding: 15px;
+            }
+            .culture-title {
+                font-size: 20px;
+            }
+            .product-name {
+                font-size: 16px;
+            }
+            .product-img {
+                width: 60px;
+                height: 60px;
+            }
+            .image-container, .slider-item {
+                width: 90%;
+                height: 250px;
+            }
+            .slide-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 22px;
+            }
+            .prev-btn {
+                left: 10px;
+            }
+            .next-btn {
+                right: 10px;
+            }
+            .comment-section {
+                width: 90%;
+                padding: 15px;
+            }
+            .buy-section {
+                width: 90%;
+                padding: 15px;
+            }
+            .back-to-top {
+                width: 80px;
+                height: 38px;
+                font-size: 12px;
+            }
+            .back-to-top img {
+                width: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img src="6.jpg" class="top-img" alt="三星堆背景图">
+    
+    <div class="nav-bar">
+        <ul>
+            <li><a href="古蜀神游•三星堆.html" target="_blank">首页</a></li>
+            <li><a href="文创雅集.html" target="_blank">文创雅集</a></li>
+            <li><a href="古蜀探秘.html" target="_blank">古蜀探秘</a></li>
+            <li><a href="遗址漫游.html" target="_blank">遗址漫游</a></li>
+            <li><a href="文创雅集.html" target="_blank">文创雅集</a></li>
+            <li><a href="跨界联动.html" target="_blank">跨界联动</a></li>
+            <li><a href="文明对话.html" target="_blank">文明对话</a></li>
+        </ul>
+    </div>
+
+    <!-- 照片区域（无缝循环+叠影） -->
+    <div class="image-section">
+        <div class="image-container">
+            <div class="slider-wrapper" id="sliderWrapper">
+                <!-- 原始5张照片 -->
+                <div class="slider-item active"><img src="24.jpg" alt="三星堆文创图1（书与钢笔礼盒）"></div>
+                <div class="slider-item"><img src="25.jpg" alt="三星堆文创图2（文化标签贴）"></div>
+                <div class="slider-item"><img src="26.jpg" alt="三星堆文创图3（青铜纹笔筒）"></div>
+                <div class="slider-item"><img src="27.jpg" alt="三星堆文创图4（萌系毛绒玩具）"></div>
+                <div class="slider-item"><img src="28.jpg" alt="三星堆文创图5（考古挖掘玩具）"></div>
+                <!-- 复制一份实现无缝循环 -->
+                <div class="slider-item"><img src="24.jpg" alt="三星堆文创图1（书与钢笔礼盒）"></div>
+                <div class="slider-item"><img src="25.jpg" alt="三星堆文创图2（文化标签贴）"></div>
+                <div class="slider-item"><img src="26.jpg" alt="三星堆文创图3（青铜纹笔筒）"></div>
+                <div class="slider-item"><img src="27.jpg" alt="三星堆文创图4（萌系毛绒玩具）"></div>
+                <div class="slider-item"><img src="28.jpg" alt="三星堆文创图5（考古挖掘玩具）"></div>
+            </div>
+        </div>
+        <button class="slide-btn prev-btn" onclick="prevSlide()"><</button>
+        <button class="slide-btn next-btn" onclick="nextSlide()">></button>
+    </div>
+
+    <!-- 新增：文创主题介绍模块（浅米黄色背景） -->
+    <div class="culture-intro">
+        <h2 class="culture-title">古蜀奇珍·潮玩新生——三星堆文创系列</h2>
+        <p class="culture-core">三星堆文创系列以“让千年古蜀文明触手可及”为设计初心，提取青铜纵目面具、神树、金杖、太阳轮等三星堆核心文物的视觉与文化符号，将神秘的古蜀美学融入文具、玩具、周边等日常用品，让沉睡的文物以鲜活的形式走进生活。</p>
+        <div class="product-list">
+            <div class="product-item">
+                <div class="product-img">
+                    <img src="24.jpg" alt="书与钢笔礼盒">
+                </div>
+                <div class="product-text">
+                    <h3 class="product-name">三星堆书与钢笔礼盒</h3>
+                    <p class="product-desc">礼盒封面复刻青铜神树的枝蔓纹样，钢笔笔身浮雕青铜纵目面具的经典纹路，还原古蜀青铜铸造的肌理质感；笔记本内页暗藏三星堆符号彩蛋，钢笔采用复古暗尖设计，兼顾书写实用性与文化收藏价值，是毕业礼、文创礼的优选。</p>
+                </div>
+            </div>
+            <div class="product-item">
+                <div class="product-img">
+                    <img src="25.jpg" alt="文化标签贴">
+                </div>
+                <div class="product-text">
+                    <h3 class="product-name">三星堆文化标签贴</h3>
+                    <p class="product-desc">选取三星堆金杖鱼鸟纹、太阳轮几何纹、青铜神树纹等6种核心文物纹样；采用防水烫金工艺，标签尺寸适配手账、文件、文创产品分类，既是实用文具，也是古蜀纹样的微型展示卡。</p>
+                </div>
+            </div>
+            <div class="product-item">
+                <div class="product-img">
+                    <img src="26.jpg" alt="青铜纹笔筒">
+                </div>
+                <div class="product-text">
+                    <h3 class="product-name">三星堆青铜纹笔筒</h3>
+                    <p class="product-desc">笔筒造型借鉴三星堆青铜尊的器型轮廓，表面蚀刻青铜纵目面具的简化线条；选用环保树脂材质复刻青铜质感，内置分格设计，适配笔、剪刀、便签等文具收纳，打造桌面的“迷你三星堆博物馆”。</p>
+                </div>
+            </div>
+            <div class="product-item">
+                <div class="product-img">
+                    <img src="27.jpg" alt="萌系毛绒玩具">
+                </div>
+                <div class="product-text">
+                    <h3 class="product-name">三星堆萌系毛绒玩具</h3>
+                    <p class="product-desc">以青铜纵目面具、青铜人像为原型做萌化设计；弱化文物的神秘感，保留纵目、大耳等标志性特征，采用柔软短毛绒材质，既是解压玩偶，也是适合儿童的文化启蒙玩具。</p>
+                </div>
+            </div>
+            <div class="product-item">
+                <div class="product-img">
+                    <img src="28.jpg" alt="考古挖掘玩具">
+                </div>
+                <div class="product-text">
+                    <h3 class="product-name">三星堆考古挖掘玩具</h3>
+                    <p class="product-desc">还原三星堆考古发掘的体验，内含仿青铜面具、玉璋等微型文物模型；配套考古工具（小刷子、洛阳铲模型）与文物解说手册，让孩子在动手挖掘中了解三星堆考古知识，兼具趣味性与科普性。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 评论区域（浅米黄色背景） -->
+    <div class="comment-section">
+        <!-- 评论1：张三 -->
+        <div class="comment-item">
+            <div class="comment-meta">
+                <span class="username">张三</span>
+                <span class="date">12月4日</span>
+                <img src="7.png" alt="图标"><span class="info">99999</span>
+                <img src="6.png" alt="图标"><span class="info">11111</span>
+                <img src="5.png" alt="图标"><span class="info">文创好物</span>
+            </div>
+            <div class="comment-content">评论：很不错买来送人的，做的挺好的，比景区的便宜</div>
+        </div>
+        <!-- 评论2：李四 -->
+        <div class="comment-item">
+            <div class="comment-meta">
+                <span class="username">李四</span>
+                <span class="date">12月5日</span>
+                <img src="7.png" alt="图标"><span class="info">67454</span>
+                <img src="6.png" alt="图标"><span class="info">52111</span>
+                <img src="5.png" alt="图标"><span class="info">三星堆周边</span>
+            </div>
+            <div class="comment-content">评论：包装很精致，送给班级学生的一份六一礼物。礼品很精美，性价比比较高。唯一不足的就是物流速度太慢了，以为邮丢了呢～</div>
+        </div>
+        <!-- 评论3：陆仁佳 -->
+        <div class="comment-item">
+            <div class="comment-meta">
+                <span class="username">陆仁佳</span>
+                <span class="date">12月6日</span>
+                <img src="7.png" alt="图标"><span class="info">46464</span>
+                <img src="6.png" alt="图标"><span class="info">11250</span>
+                <img src="5.png" alt="图标"><span class="info">求补货</span>
+            </div>
+            <div class="comment-content">评论：不孬，挺有意思的，孩子喜欢</div>
+        </div>
+        <!-- 评论4：龙涛 -->
+        <div class="comment-item">
+            <div class="comment-meta">
+                <span class="username">龙涛</span>
+                <span class="date">12月9日</span>
+                <img src="7.png" alt="图标"><span class="info">29464</span>
+                <img src="6.png" alt="图标"><span class="info">7641</span>
+                <img src="5.png" alt="图标"><span class="info">细节满分</span>
+            </div>
+            <div class="comment-content">评论：东西不错，就是快递太火人，说好的送货上门，临时让加钱，我四楼有电梯，最后自己搬上来的，问客服，只管反馈，没有好的解决办法，花了一千多买东西，实在是着急要用，不然非得退回去重发，一次不愉快的购物体验！</div>
+        </div>
+        <!-- 评论5：何帆 -->
+        <div class="comment-item">
+            <div class="comment-meta">
+                <span class="username">何帆</span>
+                <span class="date">12月11日</span>
+                <img src="7.png" alt="图标"><span class="info">64441</span>
+                <img src="6.png" alt="图标"><span class="info">7644</span>
+                <img src="5.png" alt="图标"><span class="info">送礼首选</span>
+            </div>
+            <div class="comment-content">评论：文创包装上的纹样是文物原型吧？细节控爱了！</div>
+        </div>
+    </div>
+
+    <!-- 购买区域 -->
+    <div class="buy-section">
+        <div class="goods-header">
+            <div>
+                <span class="price">¥27.09</span>
+                <span class="discount">已优惠8.31元</span>
+                <span class="sales">已拼1480件</span>
+            </div>
+            <div class="coupons">
+                <span class="coupon-tag">3元无门槛平台券</span>
+                <span class="coupon-tag">限时直降6.4元</span>
+            </div>
+            <div class="goods-title">
+                三星堆本子创意毕业季送男女12岁10生日礼物实用礼物文创礼盒网红
+            </div>
+        </div>
+        <div class="group-buy">
+            <p>这些人已拼，参与可立即拼成</p>
+            <div class="group-item">
+                <span class="user-name">张三</span>
+                <div>
+                    <span class="group-status countdown" data-end-time="2025-12-15 00:00:00">拼单即将结束 01:06:06.0</span>
+                    <button class="join-btn" onclick="showModal()">直接拼成</button>
+                </div>
+            </div>
+            <div class="group-item">
+                <span class="user-name">李四</span>
+                <div>
+                    <span class="group-status countdown" data-end-time="2025-12-15 00:05:00">拼单即将结束 01:10:26.9</span>
+                    <button class="join-btn" onclick="showModal()">直接拼成</button>
+                </div>
+            </div>
+        </div>
+        <div class="shop-comment-header">
+            <div class="shop-comment-title">
+                该商品所属店铺评价
+                <span>查看全部</span>
+            </div>
+            <div class="tag-group">
+                <div class="tag">
+                    <span class="tag-icon">👑</span>
+                    回头客(127)
+                </div>
+                <div class="tag">好看(120)</div>
+                <div class="tag">质量很好(68)</div>
+                <div class="tag">包装很好(60)</div>
+                <div class="tag">物美价廉(55)</div>
+                <div class="tag">物流很快(50)</div>
+            </div>
+        </div>
+        <div class="homework-note">
+            本页面为课程作业创作，商品信息及链接仅作展示使用，不涉及实际商业行为
+        </div>
+        <div class="buy-bar">
+            <button class="buy-btn single-buy" onclick="showModal()">单独购买 ¥42.8</button>
+            <button class="buy-btn group-buy-btn" onclick="showModal()">凑单团价 ¥27.09</button>
+        </div>
+    </div>
+
+    <div class="footer-space"></div>
+
+    <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <img src="8.png" alt="三星堆图标">
+        <span>回到顶部</span>
+    </div>
+
+    <!-- 版权区域 -->
+    <footer>
+        <p style="margin: 0; line-height: 1.8;">
+            © 2025 广东财贸职业学院清远校区·执行官队 <br>
+            文创雅集 | 学习研究类前端作业 <br>
+            作业完成时间：2025年12月14日
+        </p>
+        <p style="margin: 10px 0 0; font-size: 12px; opacity: 0.9;">
+            部分素材来源于三星堆博物馆等官方机构，版权归原作者所有，仅用于学习交流，禁止商用。
+        </p>
+    </footer>
+
+    <!-- 红色警告弹窗 -->
+    <div class="custom-modal" id="customModal">
+        <div class="modal-content">
+            <div class="warning-title">警告！！！</div>
+            <p>广东财贸职业学院·执行官小组 完成的前端作业<br>仅作展示使用，无需登录及购买哦~</p>
+            <button class="modal-btn" onclick="closeModal()">我知道了</button>
+        </div>
+    </div>
+
+    <script>
+        // 无缝循环+叠影轮播逻辑
+        const sliderWrapper = document.getElementById('sliderWrapper');
+        const sliderItems = document.querySelectorAll('.slider-item');
+        const itemWidth = 820; // 照片宽度 + 间距
+        const originalCount = 5; // 原始照片数量
+        let currentIndex = 0;
+
+        function updateSlider() {
+            // 切换active类实现叠影高亮
+            sliderItems.forEach(item => item.classList.remove('active'));
+            sliderItems[currentIndex % originalCount].classList.add('active');
+            // 移动轮播容器
+            sliderWrapper.style.transform = `translateX(-${currentIndex * itemWidth}px)`;
+            // 无缝衔接：到复制的第一张时，瞬间切回原始第一张
+            if (currentIndex === originalCount) {
+                setTimeout(() => {
+                    sliderWrapper.style.transition = 'none';
+                    currentIndex = 0;
+                    sliderWrapper.style.transform = `translateX(0)`;
+                    // 恢复过渡动画
+                    setTimeout(() => {
+                        sliderWrapper.style.transition = 'transform 0.5s ease-out';
+                    }, 50);
+                }, 500);
+            }
+        }
+
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + originalCount) % originalCount;
+            updateSlider();
+        }
+
+        function nextSlide() {
+            currentIndex++;
+            updateSlider();
+        }
+
+        // 初始化
+        updateSlider();
+
+        // 倒计时逻辑
+        const countdownElements = document.querySelectorAll('.countdown');
+        function updateCountdown() {
+            countdownElements.forEach(el => {
+                const endTime = new Date(el.dataset.endTime).getTime();
+                const now = new Date().getTime();
+                const distance = endTime - now;
+
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                const tenths = Math.floor((distance % 1000) / 100);
+
+                const formatTime = (num) => num.toString().padStart(2, '0');
+                
+                if (distance > 0) {
+                    el.textContent = `拼单即将结束 ${formatTime(hours)}:${formatTime(minutes)}:${formatTime(seconds)}.${tenths}`;
+                } else {
+                    el.textContent = '拼单已结束';
+                }
+            });
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 100);
+
+        // 弹窗控制
+        const modal = document.getElementById('customModal');
+        function showModal() {
+            modal.style.display = 'flex';
+        }
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+        window.onclick = (e) => {
+            if (e.target === modal) closeModal();
+        }
+    </script>
+</body>
+</html>

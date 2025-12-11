@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨界联动</title>
+    <link rel="icon" href="1.png" type="image/png" sizes="16x16">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            background-color: #f5f0e6;
+            font-family: "SimSun", serif;
+            background-image: url("11.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: scroll;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --nav-bg: rgba(106, 123, 96, 0.95);
+            --nav-border: #4a5b40;
+            --nav-text: #f8f5e8;
+            --element-ip-bg: #0f3b26;
+            --table-bg: #222;
+            --cell-border: #44664d;
+            --table-row-height: 60px;
+            --cell-even-bg: #252525;
+            --cell-hover-bg: #333333;
+            --table-header-bg: #2d4a36;
+            --table-header-color: #d4c87c;
+            --table-content-color: #f0f0f0;
+        }
+
+        .nav-bar {
+            width: 100%;
+            height: 55px;
+            background-color: var(--nav-bg);
+            border-bottom: 2px solid var(--nav-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-bar ul {
+            list-style: none;
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .nav-bar li {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .nav-bar li:not(:last-child)::after {
+            content: "⚜";
+            color: var(--nav-border);
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .nav-bar a {
+            color: var(--nav-text);
+            text-decoration: none;
+            font-size: 19px;
+            padding: 15px 10px;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .nav-bar a:hover {
+            color: #32CD32;
+            background-color: rgba(74, 104, 68, 0.3);
+        }
+
+        .top-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .ip-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid #3a5f45;
+            box-shadow: 0 0 25px rgba(58, 95, 69, 0.4);
+            overflow-x: auto;
+        }
+
+        .ip-top-img {
+            width: 100%;
+            height: 350px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+        .ip-top-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #2a2a2a;
+        }
+
+        /* 统一所有表格基础样式 */
+        .element-ip-table, .advantage-table, .video-eval-table, .game-ip-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--table-content-color);
+            border: 1px solid var(--cell-border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 30px 0;
+        }
+
+        /* 所有表格单元格通用样式 */
+        .element-ip-table th, .element-ip-table td,
+        .advantage-table th, .advantage-table td,
+        .video-eval-table th, .video-eval-table td,
+        .game-ip-table th, .game-ip-table td {
+            border: 1px solid var(--cell-border);
+            padding: 8px 5px;
+            height: var(--table-row-height);
+            vertical-align: middle;
+        }
+
+        /* 元素IP表格特殊表头样式（恢复原有） */
+        .element-ip-table .element-ip-row th {
+            background-color: var(--element-ip-bg);
+            font-size: 22px;
+            color: #d4c87c;
+            font-weight: bold;
+            text-align: center;
+        }
+        .element-ip-table .category-row th {
+            background-color: var(--table-bg);
+            font-size: 18px;
+            color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* 手绘IP、音乐IP表格表头样式 */
+        .advantage-table th, .video-eval-table th {
+            background-color: var(--table-header-bg);
+            font-size: 20px;
+            color: var(--table-header-color);
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* 游戏IP表格表头样式：第一行保留原表头色，第二行（类别）背景默认色、文字白色 */
+        .game-ip-table thead tr:first-child th {
+            background-color: var(--table-header-bg);
+            font-size: 20px;
+            color: var(--table-header-color);
+            text-align: center;
+            font-weight: bold;
+        }
+        .game-ip-table thead tr:nth-child(2) th {
+            background-color: var(--table-bg);
+            color: #ffffff;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* 所有表格内容单元格样式统一 */
+        .element-ip-table td,
+        .advantage-table td,
+        .video-eval-table td,
+        .game-ip-table td {
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.4;
+            background-color: var(--table-bg);
+        }
+        /* 元素IP表格内容单元格居中 */
+        .element-ip-table td {
+            text-align: center;
+        }
+
+        /* 所有表格偶数行背景统一 */
+        .element-ip-table tbody tr:nth-child(even) td,
+        .advantage-table tbody tr:nth-child(even) td,
+        .video-eval-table tbody tr:nth-child(even) td,
+        .game-ip-table tbody tr:nth-child(even) td {
+            background-color: var(--cell-even-bg);
+        }
+
+        /* 所有表格 hover 效果统一 */
+        .element-ip-table tbody tr:hover td,
+        .advantage-table tbody tr:hover td,
+        .video-eval-table tbody tr:hover td,
+        .game-ip-table tbody tr:hover td {
+            background-color: var(--cell-hover-bg);
+        }
+
+        .handpaint-img {
+            width: 100%;
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 30px 0;
+        }
+        .handpaint-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #2a2a2a;
+        }
+
+        /* 新增：30.jpg 图片容器样式，与其他图片保持一致 */
+        .middle-img {
+            width: 100%;
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 30px 0;
+        }
+        .middle-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #2a2a2a;
+        }
+
+        /* 替换成video标签，直接本地播放 */
+        .video-section {
+            width: 100%;
+            max-width: 800px;
+            height: 450px;
+            border: 3px solid #6a7b60;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            background-color: #1e1e1e;
+            transition: transform 0.3s ease;
+            margin: 30px auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+        .video-section:hover {
+            transform: scale(1.02);
+        }
+        /* video标签样式 */
+        #sanxingduiVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* 全屏提示 */
+        .fullscreen-tip {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .video-section:hover .fullscreen-tip {
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 70px;
+            right: 25px;
+            width: 110px;
+            height: 46px;
+            background-color: #6a7b60;
+            border: 3px solid #4a5b40;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8f5e8;
+            font-size: 17px;
+            transition: all 0.3s ease;
+        }
+        .back-to-top:hover {
+            background-color: #4a5b40;
+            transform: translateY(-3px);
+        }
+        .back-to-top img {
+            width: 28px;
+            margin-right: 10px;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            font-family: '微软雅黑', sans-serif;
+            color: #f8f5e8;
+            background: #2c5e2e;
+            border-top: 1px solid #1a3d1c;
+            margin-top: 50px;
+        }
+        footer p {
+            margin: 0;
+            line-height: 1.8;
+        }
+        footer p:last-child {
+            margin: 10px 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .nav-bar a {
+                font-size: 15px;
+            }
+            .ip-top-img {
+                height: 200px;
+            }
+            .handpaint-img, .middle-img {
+                height: 250px;
+            }
+            .video-section {
+                height: 300px;
+            }
+            .back-to-top {
+                width: 90px;
+                height: 40px;
+                font-size: 15px;
+            }
+            /* 移动端表格字体适配 */
+            .element-ip-table th,
+            .advantage-table th,
+            .video-eval-table th,
+            .game-ip-table th {
+                font-size: 16px;
+            }
+            .element-ip-table td,
+            .advantage-table td,
+            .video-eval-table td,
+            .game-ip-table td {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img src="6.jpg" class="top-img" alt="三星堆背景图">
+    
+    <div class="nav-bar">
+        <ul>
+            <li><a href="古蜀神游•三星堆.html" target="_blank">首页</a></li>
+            <li><a href="神工遗珍.html" target="_blank">神工遗珍</a></li>
+            <li><a href="古蜀探秘.html" target="_blank">古蜀探秘</a></li>
+            <li><a href="遗址漫游.html" target="_blank">遗址漫游</a></li>
+            <li><a href="文创雅集.html" target="_blank">文创雅集</a></li>
+            <li><a href="跨界联动.html" target="_blank">跨界联动</a></li>
+            <li><a href="文明对话.html" target="_blank">文明对话</a></li>
+        </ul>
+    </div>
+
+    <div class="ip-container">
+        <div class="ip-top-img">
+            <img src="10.jpg" alt="三星堆主题五属性IP宣传图">
+        </div>
+
+        <table class="element-ip-table">
+            <thead>
+                <tr class="element-ip-row">
+                    <th colspan="6">元素IP</th>
+                </tr>
+                <tr class="category-row">
+                    <th>类别</th>
+                    <th>金属性·金韵</th>
+                    <th>木属性·瑶霖</th>
+                    <th>土属性·巍然</th>
+                    <th>水属性·蓝溪</th>
+                    <th>火属性·炎峰</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>姓名</td>
+                    <td>金韵</td>
+                    <td>瑶霖</td>
+                    <td>巍然</td>
+                    <td>蓝溪</td>
+                    <td>炎峰</td>
+                </tr>
+                <tr>
+                    <td>性别</td>
+                    <td>男</td>
+                    <td>女</td>
+                    <td>男</td>
+                    <td>男</td>
+                    <td>男</td>
+                </tr>
+                <tr>
+                    <td>个性</td>
+                    <td>独立坚韧，富有激情和创造力；借音乐艺术传传统文化之爱</td>
+                    <td>温婉灵动且充满生机，融合金的创造、土的坚韧、水的好奇、火的热情</td>
+                    <td>坚韧酷炫、独立爱冒险；鼓励人勇敢面对生活</td>
+                    <td>热爱冒险、好奇开放，是团队活力源泉</td>
+                    <td>热情奔放如火焰，展现强大力量与热烈激情</td>
+                </tr>
+                <tr>
+                    <td>文化内核</td>
+                    <td>以音乐为媒介，传金元素与瑶族文化；服饰融瑶族传统图案</td>
+                    <td>以木元素为核心，服饰融瑶族竹木纹样，兼收金、土、水、火四元素视觉特征</td>
+                    <td>以青铜器为武器解土元素力量；服饰融瑶族图案，是土元素与潮流的传承者</td>
+                    <td>用舞蹈表水的灵动之美；服饰融瑶族元素，联水元素与传统文化</td>
+                    <td>身体轮廓如人形陶罐；服饰融瑶族图案，结合火元素与瑶族文化</td>
+                </tr>
+                <tr>
+                    <td>专属特点</td>
+                    <td>吉祥物为青铜器萌物，代表祥瑞灵性，是音乐创作助手</td>
+                    <td>吉祥物为灵竹雀，代表生机融合，是五属性文化纽带；称“数字化浪潮中的瑰丽花朵”</td>
+                    <td>形象前卫，是现代文化使者</td>
+                    <td>热情爱笑爱分享，有吉祥物常伴身边</td>
+                    <td>强壮猛男形象，肌肉结实、热情似火</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="handpaint-img">
+            <img src="29.jpg" alt="三星堆手绘作品展示">
+        </div>
+
+        <table class="advantage-table">
+            <thead>
+                <tr>
+                    <th colspan="2">手绘IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td width="20%">元素还原</td>
+                    <td>精准复刻青铜大立人、纵目面具、青铜神树构件等核心文物，纹饰、造型比例把控到位，完整呈现三星堆文化视觉特征</td>
+                </tr>
+                <tr>
+                    <td>构图布局</td>
+                    <td>以青铜大立人为视觉中心，各类元素环绕排布，主次分明；左侧竖排文字与图形形成平衡，画面饱满且不杂乱，视觉引导性佳</td>
+                </tr>
+                <tr>
+                    <td>艺术风格</td>
+                    <td>单色线描搭配仿麻布纹理背景，契合三星堆青铜文明的历史厚重感；线条流畅有张力，对传统纹饰艺术化提炼，兼具传统韵味与现代简洁美</td>
+                </tr>
+                <tr>
+                    <td>文化传播</td>
+                    <td>整合多款经典文物元素，直观传递三星堆文化核心内涵，视觉化形式易被大众接受传播，适合作为文化科普、文创设计的视觉素材</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 关键修改：视频文件名改为 音乐IP.mp4 -->
+        <div class="video-section" onclick="requestFullScreen()">
+            <video 
+                id="sanxingduiVideo" 
+                autoplay 
+                muted 
+                loop 
+                playsinline
+            >
+                <source src="音乐IP.mp4" type="video/mp4">
+            </video>
+            <div class="fullscreen-tip">点击视频全屏解锁声音</div>
+        </div>
+
+        <table class="video-eval-table">
+            <thead>
+                <tr>
+                    <th colspan="2">音乐IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>内容创意与表现形式</td>
+                    <td>- 以“三星堆文物拟人化”为核心创意，赋予青铜纵目面具、青铜大立人等文物卡通形象和“性格”，让千年古蜀文明鲜活有趣。<br>- 结合流行歌曲《我怎么这么好看》，改编歌词融入文物特征与考古故事，充满网感，易引发年轻观众共鸣。</td>
+                </tr>
+                <tr>
+                    <td>文化传播与科普价值</td>
+                    <td>- 娱乐化表达的同时传递三星堆文化内涵，通过动画还原文物出土场景、展示文物细节，在趣味中实现文化科普。<br>- 以年轻化、潮流化的传播方式打破考古文化传播壁垒，助力三星堆文化破圈，有效触达年轻群体。</td>
+                </tr>
+                <tr>
+                    <td>制作水准与视觉呈现</td>
+                    <td>- 动画制作精良，文物卡通形象既保留标志性特征，又通过夸张可爱风格增强趣味性，视觉识别度高。<br>- 画面色彩大胆，以黑色为底色搭配荧光绿、霓虹粉等亮色，营造赛博朋克风格，与三星堆神秘气质碰撞出独特视觉效果，极具冲击力。</td>
+                </tr>
+                <tr>
+                    <td>总结</td>
+                    <td>是一次传统文化与现代流行文化的成功融合尝试，用年轻化、娱乐化的方式让三星堆文物“活”起来，既展现创作者巧思，也为历史文化传播提供新颖思路，是兼具趣味性、知识性和传播力的优质文化宣传作品。</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 新增：30.jpg 图片展示区域 -->
+        <div class="middle-img">
+            <img src="30.jpg" alt="三星堆相关展示图">
+        </div>
+
+        <!-- 游戏IP表格：类别行背景为默认色，文字白色 -->
+        <table class="game-ip-table">
+            <thead>
+                <tr>
+                    <th colspan="4">游戏IP</th>
+                </tr>
+                <tr>
+                    <th>类别</th>
+                    <th>文化传播</th>
+                    <th>游戏发展</th>
+                    <th>产业融合</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>意义</td>
+                    <td>1. 以年轻化的游戏载体（角色、皮肤、科普H5），让青铜面具、神树等三星堆文物摆脱展品属性，成为可感知的文化符号；<br>2. 借助两款游戏的全球影响力，实现古蜀文明的跨圈层、跨国界传播；<br>3. 反向带动博物馆线下参观热潮，激发大众主动探索传统文化的兴趣。</td>
+                    <td>1. 注入独特文化内核，推出限定摆设、主题皮肤等差异化内容，强化游戏国风标签；<br>2. 文化向内容提升玩家情感共鸣与体验深度，增强用户粘性；<br>3. 与权威文博机构合作，提升游戏的文化公信力与品牌高度。</td>
+                    <td>1. 打造“文博+游戏”的成熟合作范式，为文化资源数字化转译提供参考；<br>2. 实现文化价值与商业价值双赢，带动文创、音乐、线下展览等相关产业发展；<br>3. 推动游戏行业与文博领域跨界共创，拓展文化传播生态边界。</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <img src="8.png" alt="三星堆图标">
+        <span>回到顶部</span>
+    </div>
+
+    <footer>
+        <p>© 2025 广东财贸职业学院清远校区·执行官队 <br>三星堆文化探索主题网站 | 学习研究类前端作业 <br>作业完成时间：2025年12月14日</p>
+        <p>部分素材来源于三星堆博物馆等官方机构，版权归原作者所有，仅用于学习交流，禁止商用。</p>
+    </footer>
+
+    <script>
+        const video = document.getElementById('sanxingduiVideo');
+        // 新增：请求全屏函数
+        function requestFullScreen() {
+            if (video.requestFullscreen) {
+                video.requestFullscreen();
+            } else if (video.webkitRequestFullscreen) { // 兼容 Safari
+                video.webkitRequestFullscreen();
+            } else if (video.msRequestFullscreen) { // 兼容 IE/Edge
+                video.msRequestFullscreen();
+            }
+        }
+        // 原有全屏声音控制逻辑
+        video.addEventListener('webkitfullscreenchange', toggleSound);
+        video.addEventListener('fullscreenchange', toggleSound);
+
+        function toggleSound() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                video.muted = false;
+            } else {
+                video.muted = true;
+            }
+        }
+    </script>
+</body>
+</html>

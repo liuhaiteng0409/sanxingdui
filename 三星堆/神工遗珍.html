@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神工遗珍</title>
+    <link rel="icon" href="1.png" type="image/png" sizes="16x16">
+    <style>
+        /* 全局样式：添加11.jpg背景并优化滚动效果 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f0e6;
+            font-family: "SimSun", serif;
+            /* 背景图设置：固定背景，避免滚动时跟随移动 */
+            background-image: url("11.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* 背景固定，优化滚动体验 */
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .top-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 3px solid #6a7b60;
+        }
+
+        /* 导航栏 */
+        .nav-bar {
+            width: 100%;
+            height: 55px;
+            background-color: rgba(106, 123, 96, 0.95);
+            border-bottom: 2px solid #4a5b40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-bar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .nav-bar li {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .nav-bar li:not(:last-child)::after {
+            content: "⚜";
+            color: #4a5b40;
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .nav-bar a {
+            color: #f8f5e8;
+            text-decoration: none;
+            font-size: 19px;
+            padding: 15px 10px;
+            display: block;
+        }
+
+        .nav-bar a:hover {
+            color: #32CD32;
+        }
+
+        /* 统一模块基础样式 */
+        .module {
+            width: 100%;
+            margin: 30px 0;
+            background-color: rgba(255, 248, 230, 0.9);
+            border: 2px solid #8B5A2B;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* 模块标题栏 */
+        .module-title {
+            border-bottom: 2px solid #6a7b60;
+            padding: 0;
+            margin: 0;
+            font-size: 26px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .module-title::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("12.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.85;
+            z-index: 1;
+        }
+
+        .title-icon {
+            display: none;
+        }
+
+        .title-text {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            padding-left: 20px;
+            position: relative;
+            z-index: 2;
+            color: #FFD700;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* 文物详情样式 */
+        .relic-detail {
+            padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .relic-main-img {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border: 3px solid #6a7b60;
+            border-radius: 4px;
+            display: block;
+            margin: 0 auto 20px;
+        }
+
+        .relic-content {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
+        .relic-content h4 {
+            color: #8B5A2B;
+            font-size: 18px;
+            margin: 20px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .relic-content strong {
+            color: #6a7b60;
+        }
+
+        .highlight-relic {
+            font-size: 20px;
+            font-weight: bold;
+            color: #228B22;
+            padding: 0 3px;
+        }
+
+        .symbol-list {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        .symbol-list li {
+            margin: 8px 0;
+        }
+
+        .footer-space {
+            height: 80px;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 70px;
+            right: 25px;
+            width: 100px;
+            height: 42px;
+            background-color: #6a7b60;
+            border: 3px solid #4a5b40;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8f5e8;
+        }
+
+        .back-to-top img {
+            width: 26px;
+            margin-right: 8px;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-bar a {
+                font-size: 14px;
+            }
+
+            .module-title {
+                height: 50px;
+                font-size: 22px;
+            }
+
+            .module-title::after {
+                opacity: 0.85;
+            }
+
+            .title-text {
+                padding-left: 15px;
+                color: #FFD700;
+                text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+                letter-spacing: 1px;
+            }
+
+            .relic-detail {
+                padding: 15px;
+            }
+
+            .relic-content {
+                font-size: 15px;
+            }
+
+            .highlight-relic {
+                font-size: 18px;
+            }
+
+            .relic-content h4 {
+                font-size: 17px;
+            }
+        }
+
+        /* 修改后的版权区域：匹配图中绿色背景+白色文字 */
+        footer {
+            padding: 20px;
+            text-align: center;
+            font-family: '微软雅黑', sans-serif;
+            color: #ffffff; /* 文字为白色，匹配图中样式 */
+            background: #2E8B57; /* 图中绿色（近似色） */
+            border-top: 1px solid #1a3d1c;
+            margin-top: 50px;
+        }
+
+        footer p {
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        footer p:last-child {
+            margin: 10px 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <img src="6.jpg" class="top-img" alt="三星堆背景图">
+    
+    <div class="nav-bar">
+        <ul>
+            <!-- 核心修改：href值改为 古蜀神游•三星堆.html ，确保和目标文件名完全一致 -->
+            <li><a href="古蜀神游•三星堆.html" target="_blank">首页</a></li>
+            <li><a href="神工遗珍.html" target="_blank">神工遗珍</a></li>
+            <li><a href="古蜀探秘.html" target="_blank">古蜀探秘</a></li>
+            <li><a href="遗址漫游.html" target="_blank">遗址漫游</a></li>
+            <li><a href="文创雅集.html" target="_blank">文创雅集</a></li>
+            <li><a href="跨界联动.html" target="_blank">跨界联动</a></li>
+            <li><a href="文明对话.html" target="_blank">文明对话</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <!-- 青铜纵目面具模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="10.png" alt="神工遗珍图标" class="title-icon">
+                <span class="title-text">纵目面具</span>
+            </h3>
+            <div class="relic-detail">
+                <img src="9.png" alt="青铜纵目面具" class="relic-main-img">
+                <div class="relic-content">
+                    <p><span class="highlight-relic">三星堆青铜纵目面具</span>是三星堆遗址最具代表性的青铜文物之一，以其夸张的柱状眼球和展开的双耳造型闻名，被誉为“千里眼”和“顺风耳”，体现了古蜀文明独特的艺术风格与精神信仰。‌</p>
+
+                    <h4>✉️ 出土背景与基本信息</h4>
+                    <p><span class="highlight-relic">青铜纵目面具</span>于1986年出土于四川广汉三星堆遗址二号祭祀坑，所属年代为商代晚期（约公元前1300–前1046年）。该面具是三星堆祭祀体系的核心器物，与象牙、玉器等礼器共同构成祭祀场景，现主要收藏于三星堆博物馆。其尺寸因具体器物略有差异，最大者宽达138厘米，通高约66厘米，眼球柱状外凸长度达16厘米，耳部展开宽度与坑道尺寸存在倍数关系，可能隐含原始度量功能。‌‌</p>
+
+                    <h4>🎨 造型象征与艺术风格</h4>
+                    <p>面具造型融合超现实人兽特征，具有以下鲜明特点：</p>
+                    <p>‌<strong>纵目设计‌</strong>：双眼呈圆柱状向前极度凸出，象征超凡的视觉能力，可能与古蜀王蚕丛“其目纵”的文献记载及天神烛龙神话相关。‌‌</p>
+                    <p>‌<strong>双耳与面部细节‌</strong>：双耳横向展开至138厘米，耳尖呈桃形；鹰钩鼻、阔口上扬作神秘微笑状，额部正中留有方孔，推测原用于嵌插冠饰或神树配件。‌‌</p>
+                    <p>‌<strong>工艺技术‌</strong>：采用范铸法与分铸插接工艺，眼睑运用错位焊接技术，合金成分为铜锡铅三元体系（锡含量约17.3%），体现商代晚期青铜铸造的高超水平。‌‌</p>
+
+                    <h4>🌞 文化象征与学术价值</h4>
+                    <p><span class="highlight-relic">青铜纵目面具</span>是古蜀文明“人神合一”宇宙观的具象化表达：</p>
+                    <p>‌<strong>祖先崇拜的载体‌</strong>：其造型直接对应《华阳国志》中蜀王蚕丛“纵目”的特征，被认定为古蜀始祖神像，反映古蜀社会政教合一的祭祀体系。‌‌</p>
+                    <p>‌<strong>文明交流的实证‌</strong>：面具铸造使用的“异常铅”元素与江西吴城青铜器技术关联，牙璋、铜尊等器物则表明三星堆与中原商文明存在密切交流。‌‌</p>
+                    <p>‌<strong>艺术与宗教意义‌</strong>：突破中原青铜器以礼容器为主的范式，以夸张手法融合人、兽、神元素，展现古蜀先民对通神能力的想象，为研究长江上游早期文明提供了独特物证。‌‌</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 三星堆金杖模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="10.png" alt="神工遗珍图标" class="title-icon">
+                <span class="title-text">金杖</span>
+            </h3>
+            <div class="relic-detail">
+                <img src="13.jpg" alt="三星堆金杖" class="relic-main-img">
+                <div class="relic-content">
+                    <p><span class="highlight-relic">三星堆金杖</span>是1986年出土于四川广汉三星堆一号祭祀坑的商代文物，现藏于三星堆博物馆，为国家一级文物和禁止出境展览文物，象征古蜀王权与神权。‌</p>
+
+                    <h4>✉️ 出土背景与基本信息</h4>
+                    <p>‌<strong>尺寸与材质‌</strong>：全长约143厘米，直径2.3厘米，重463–500克，由金条捶打成金箔后包卷于木杖上，出土时木杖已炭化仅存金皮。‌‌</p>
+                    <p>‌<strong>出土与收藏‌</strong>：1986年7月出土于三星堆一号祭祀坑，现藏于广汉三星堆博物馆。</p>
+
+                    <h4>🎨 图案与工艺</h4>
+                    <p>‌<strong>纹饰细节‌</strong>：<span class="highlight-relic">金杖</span>上端有长约46厘米的图案，分三组：</p>
+                    <p>端部为两个对称人头像，戴五齿巫冠，耳饰三角形耳坠。‌‌</p>
+                    <p>中部两组相同，上方为两只鸟头相对，下方为两条鱼背相对，鸟颈与鱼头各叠压一支箭翎状物。‌‌</p>
+                    <p>‌<strong>制作工艺‌</strong>：采用双勾錾刻技法，线条精细立体，体现古蜀高超金器工艺。‌‌</p>
+
+                    <h4>🌞 文物价值与象征</h4>
+                    <p>‌<strong>历史地位‌</strong>：中国迄今发现的最大、最重的商代金器，2013年列入第三批禁止出境展览文物。‌‌</p>
+                    <p>‌<strong>权力象征‌</strong>：图案中的人头像代表蜀王，鱼与鸟象征“上天入地”的神通，<span class="highlight-relic">金杖</span>是古蜀政教合一体制下王权与神权的最高象征。‌‌</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 青铜神树模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="10.png" alt="神工遗珍图标" class="title-icon">
+                <span class="title-text">青铜神树</span>
+            </h3>
+            <div class="relic-detail">
+                <img src="14.jpg" alt="三星堆青铜神树" class="relic-main-img">
+                <div class="relic-content">
+                    <p><span class="highlight-relic">三星堆青铜神树</span>是1986年四川广汉三星堆遗址二号祭祀坑出土的商代晚期青铜器，现藏于三星堆博物馆，‌作为中国现存最大的单件青铜文物，它体现了古蜀文明对太阳崇拜和宇宙观的独特理解‌。‌</p>
+
+                    <h4>✉️ 出土背景与基本信息</h4>
+                    <p>‌<strong>结构与尺寸‌</strong>：修复后通高3.96米，推测完整高度近5米。由基座、树身和铜龙三部分组成：基座呈三山相连造型，象征“神山”；树干分三层延伸出九枝，枝头结桃形果实，站立九只青铜鸟；树侧附一条蜿蜒而下的铜龙，龙身呈S形曲线。‌‌</p>
+                    <p>‌<strong>出土与修复‌</strong>：1986年出土时碎裂为2479块残片，经十年修复（1986–1996年）恢复主体结构。1997年入藏三星堆博物馆，2021年新发现残件或可与其拼接。‌‌</p>
+                    <p>‌<strong>文物等级‌</strong>：2002年被列入中国首批禁止出国（境）展览文物目录。‌‌</p>
+
+                    <h4>🎨 工艺技术与造型特征</h4>
+                    <p>‌<strong>工艺技术‌</strong>：采用分段铸造法，运用套铸、铆铸等工艺，青铜鸟羽翼厚度仅2–3毫米，体现高超的青铜铸造水平。‌‌</p>
+                    <p>‌<strong>造型寓意‌</strong>：树干分三层、九枝九鸟的设计，暗合“天、地、人”三界理念，与古蜀人对宇宙结构的认知高度相关。‌‌</p>
+
+                    <h4>🌞 文化内涵与宗教功能</h4>
+                    <p>‌<strong>神话象征‌</strong>：学界普遍认为其原型融合《山海经》中“扶桑”“若木”等神树特征，九枝九鸟对应“九日居下枝”神话，象征太阳运行轨迹，反映古蜀人“通天接地”的宇宙观。‌‌</p>
+                    <p>‌<strong>宗教功能‌</strong>：<span class="highlight-relic">青铜神树</span>被视为“登天之梯”，古蜀巫师借此沟通天地神灵，铜龙或为巫师乘骑，体现原始宗教仪式。‌</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 青铜太阳轮模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="10.png" alt="神工遗珍图标" class="title-icon">
+                <span class="title-text">太阳轮</span>
+            </h3>
+            <div class="relic-detail">
+                <img src="15.jpg" alt="三星堆太阳轮" class="relic-main-img">
+                <div class="relic-content">
+                    <p><span class="highlight-relic">三星堆太阳轮</span>是出土于四川广汉三星堆遗址二号祭祀坑的商代青铜器，距今约3000年，现藏于三星堆博物馆，是古蜀文明太阳崇拜的重要象征物。‌</p>
+
+                    <h4>📒 文物特征</h4>
+                    <p><span class="highlight-relic">青铜太阳轮</span>直径约85厘米，整体呈圆形轮状，中心为凸起的轮毂状圆包，五道芒刺等距放射排列，外缘以圆环连接，形似现代方向盘。器物边缘及中心设有穿孔，便于悬挂固定。其采用二次铸造法制作，工艺精湛。‌‌</p>
+
+                    <h4>📖 功能解读</h4>
+                    <p>关于其用途，学界存在多种观点：</p>
+                    <p>‌<strong>太阳崇拜说‌</strong>：主流观点认为它是古蜀人祭祀太阳的神器，与三星堆出土的太阳纹青铜器、神树等共同构成农耕文明对太阳的崇拜体系。器物上的穿孔设计表明可能被悬挂于神庙中接受膜拜。‌‌</p>
+                    <p>‌<strong>天文仪器说‌</strong>：部分学者推测五芒结构可能暗合北纬31°冬至日太阳高度角（约36°），或具备天文观测功能，类似日晷。‌‌</p>
+                    <p>‌<strong>实用器物说‌</strong>：另有观点认为其可能是盾牌饰物、火炬或悬挂装置，但缺乏直接证据支持。‌‌</p>
+
+                    <h4>✔️ 文化意义与未解之谜</h4>
+                    <p><span class="highlight-relic">青铜太阳轮</span>是三星堆文化中最具神秘性的器物之一，其五芒等分设计体现了古蜀人先进的几何与天文知识。它反映了古蜀文明独特的宗教信仰，为研究早期中国西南地区的精神世界提供了关键实物资料。关于其五芒象征含义（如是否代表“五光”）及具体用途，仍是考古学界的探讨焦点。‌‌</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 三星堆符号模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="10.png" alt="神工遗珍图标" class="title-icon">
+                <span class="title-text">符文</span>
+            </h3>
+            <div class="relic-detail">
+                <img src="16.jpg" alt="三星堆符号" class="relic-main-img">
+                <div class="relic-content">
+                    <p><span class="highlight-relic">三星堆符号</span>主要指在三星堆遗址出土的陶器残片、青铜器等文物上发现的刻划符号和纹饰，这些符号是探索古蜀文明文字系统和文化内涵的重要线索。‌</p>
+
+                    <h4>🌞 符号的基本特征与发现</h4>
+                    <p>‌<strong>陶器符号‌</strong>：最早发现于1927年月亮湾遗址的陶器残片上，这些刻划符号图案组合复杂，含义尚不明确，但可能与神兽、人像和宇宙能量有关，被视为蜀地文字的雏形。‌</p>
+                    <p>‌<strong>青铜器纹饰‌</strong>：三星堆青铜器（如纵目大面具、神坛）上常见夔龙纹、云雷纹、兽面纹等，这些纹饰与中原商代文化有相似性，但融入了地方特色，可能承载祭祀、天文或巫术意义。‌</p>
+
+                    <h4>😲 主要符号的解读尝试</h4>
+                    <p>由于符号数量有限且文化断层严重，专家解读存在多种观点，以下基于常见说法整理（需注意部分解读尚存争议）：</p>
+                    <ul class="symbol-list">
+                        <li>‌“X”形符号‌：类似数学乘号，古语言学家认为代表女性生殖或文明诞生，体现母系崇拜。‌</li>
+                        <li>‌“^”形符号‌：象征男性力量或积极向上的精神，可能表示文明发展的支撑力量。‌</li>
+                        <li>‌“D/Q”糅合体‌：被解读为鸟的眼睛，可能与太阳神鸟图腾相关。‌</li>
+                        <li>‌“山”形符号‌：意指远行或迁徙，可能记录古蜀人的探险活动。‌</li>
+                        <li>‌“小人图”头顶“天”‌：象征“翻山越岭”，反映对自然环境的征服意识。‌</li>
+                        <li>‌“池塘”图案‌：指代“三星堆古池”，可能表示城池或祭祀场所。‌</li>
+                        <li>‌“S”形符号‌：争议较大，有观点认为代表太阳崇拜，但更多人质疑其关联性，甚至有人提出其可能暗示早期文字交流（如与英文起源的联想）。‌</li>
+                    </ul>
+
+                    <h4>👣 文化内涵与研究现状</h4>
+                    <p><span class="highlight-relic">三星堆符号</span>整体可能反映了古蜀人的宇宙认知、宗教信仰和社会结构：</p>
+                    <p>‌<strong>生殖与繁衍‌</strong>：符号中常见与生命起源相关的图案，如男女象征，可能表达文明诞生的故事。‌</p>
+                    <p>‌<strong>天文与巫术‌</strong>：夔龙纹、太阳崇拜等元素显示对自然力量的敬畏，与祭祀活动紧密相连。‌</p>
+                    <p>‌<strong>文明交流‌</strong>：符号中的“亞”纹等与中原文化相似，表明古蜀文明并非孤立，而是中华青铜文化的一部分。</p>
+
+                    <p>研究现状与挑战：目前符号解读仍处于探索阶段，受限于资料稀缺和文化断层。‌ 例如，部分符号的组合意义尚不清晰，专家需结合考古背景和跨文化比较谨慎推断。‌ 近年来，通过多学科合作（如墨家文献关联），一些符号被尝试与更广泛的文明源流联系，但需更多证据支持。‌</p>
+
+                    <p>羽墨:破译三星堆神秘文字,神秘符号,陶器刻划符号</p>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-space"></div>
+    </div>
+
+    <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <img src="8.png" alt="三星堆图标">
+        <span>回到顶部</span>
+    </div>
+
+    <!-- 三星堆主题版权声明区域（已修改为图中绿色） -->
+    <footer>
+        <p>
+            © 2025 广东财贸职业学院清远校区·执行官队 <br>
+            三星堆文化探索主题网站 | 学习研究类前端作业 <br>
+            作业完成时间：2025年12月14日
+        </p>
+        <p>
+            部分素材来源于三星堆博物馆等官方机构，版权归原作者所有，仅用于学习交流，禁止商用。
+        </p>
+    </footer>
+
+    <script>
+        // 无视频相关逻辑
+    </script>
+</body>
+</html>

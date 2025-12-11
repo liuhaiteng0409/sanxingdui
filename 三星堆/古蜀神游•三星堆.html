@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古蜀神游•三星堆</title>
+    <link rel="icon" href="1.png" type="image/png" sizes="16x16">
+    <link rel="icon" href="1.png" type="image/png" sizes="32x32">
+    <style>
+        /* 全局样式：11.jpg背景scroll，完整显示 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f0e6;
+            font-family: "SimSun", serif;
+            background-image: url("11.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: scroll;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        /* 顶部标签栏：完全移除 */
+        .tag-bar {
+            display: none;
+        }
+
+        /* 顶部背景图 */
+        .top-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: none;
+            position: static;
+        }
+
+        /* 导航栏样式变量 */
+        :root {
+            --nav-bg: rgba(106, 123, 96, 0.95);
+            --nav-border: #4a5b40;
+            --nav-text: #f8f5e8;
+        }
+
+        .nav-bar {
+            width: 100%;
+            height: 55px;
+            background-color: var(--nav-bg);
+            border-bottom: 2px solid var(--nav-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            margin-top: -4px;
+        }
+
+        .nav-bar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .nav-bar li {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .nav-bar li:not(:last-child)::after {
+            content: "⚜";
+            color: var(--nav-border);
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .nav-bar a {
+            color: var(--nav-text);
+            text-decoration: none;
+            font-size: 19px;
+            padding: 15px 10px;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .nav-bar a:hover {
+            color: #32CD32;
+            background-color: rgba(74, 104, 68, 0.3);
+        }
+
+        /* 统一模块基础样式 */
+        .module {
+            width: 100%;
+            margin: 40px 0;
+            background-color: rgba(255, 248, 230, 0.9);
+            border: 2px solid #8B5A2B;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* 模块标题栏 */
+        .module-title {
+            color: #D4AF37;
+            border-bottom: 2px solid #6a7b60;
+            padding: 0;
+            margin: 0;
+            font-size: 28px;
+            height: 70px;
+            display: flex;
+            align-items: stretch;
+            position: relative;
+        }
+
+        .module-title::after {
+            content: "";
+            position: absolute;
+            left: 70px;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("12.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.9;
+            z-index: 1;
+        }
+
+        .title-icon {
+            width: 70px;
+            height: 100%;
+            object-fit: cover;
+            border: none;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+
+        .title-text {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            padding-left: 25px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            font-weight: bold;
+        }
+
+        /* 图片放大样式 */
+        .zoom-img {
+            cursor: zoom-in;
+            transition: transform 0.3s ease;
+        }
+
+        .zoom-img:hover {
+            transform: scale(1.02);
+        }
+
+        /* 图片放大弹窗 */
+        .img-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #ccc;
+        }
+
+        /* 神工遗珍模块 - 关键修改：统一和其他框架样式 */
+        .relic-item {
+            display: flex;
+            gap: 20px;
+            background-color: rgba(255, 248, 230, 0.95);
+            padding: 20px 25px;
+            box-sizing: border-box;
+            flex-direction: column;
+        }
+        
+        /* 框架一标题样式（强制生效，和其他框架标题对齐+放大+右移） */
+        .relic-text h4 {
+            color: #000 !important;
+            font-size: 28px !important; /* 比其他框架标题大2px，满足变大需求 */
+            margin: 0 0 15px 0 !important;
+            text-shadow: 0.5px 0.5px 1px rgba(0,0,0,0.3) !important;
+            cursor: pointer !important;
+            transition: color 0.3s ease !important;
+            padding-left: 30px !important; /* 右移30px，数值可调整 */
+        }
+        
+        .relic-text h4:hover {
+            color: #B8860B !important;
+        }
+
+        .relic-content {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .relic-img {
+            width: 300px;
+            height: 220px;
+            border: 3px solid #6a7b60;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .relic-text {
+            flex: 1;
+        }
+
+        .relic-text a {
+            color: #D4AF37;
+            text-decoration: none;
+            font-size: 19px;
+            line-height: 1.8;
+            display: block;
+            padding-left: 30px;
+            position: relative;
+            transition: color 0.3s ease;
+            cursor: pointer;
+            margin: 12px 0;
+        }
+
+        .relic-text a:hover {
+            color: #B8860B;
+            padding-left: 40px;
+        }
+
+        .relic-text a::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background-image: url("12.jpg");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* 图片+文字组合模块 */
+        .video-text-wrapper {
+            display: flex;
+            gap: 35px;
+            padding: 25px 30px;
+            align-items: center;
+            background-color: rgba(255, 248, 230, 0.95);
+        }
+
+        .image-section {
+            width: 300px;
+            height: 220px;
+            border: 3px solid #6a7b60;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 视频容器 */
+        .video-section {
+            width: 300px;
+            height: 220px;
+            border: 3px solid #6a7b60;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            background-color: rgba(255, 248, 230, 1);
+            transition: transform 0.3s ease;
+        }
+
+        .video-section:hover {
+            transform: scale(1.02);
+        }
+
+        .video-section iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .fullscreen-tip {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .video-section:hover .fullscreen-tip {
+            opacity: 1;
+        }
+
+        /* 文字样式 */
+        .video-desc {
+            flex: 1;
+            color: #5D4037;
+        }
+
+        .video-desc h4 {
+            color: #000;
+            font-size: 24px;
+            margin: 0 0 15px 0;
+            text-shadow: 0.5px 0.5px 1px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .video-desc h4:hover {
+            color: #B8860B;
+        }
+
+        .video-desc p {
+            font-size: 18px;
+            line-height: 1.8;
+            margin: 0;
+            text-align: justify;
+        }
+
+        /* 诗句样式 */
+        .poem-line {
+            position: relative;
+            padding-left: 30px;
+            margin: 12px 0;
+            color: #D4AF37;
+            font-size: 19px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .poem-line:hover {
+            color: #B8860B;
+            padding-left: 35px;
+        }
+
+        .poem-line::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background-image: url("12.jpg");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* 文明对话模块 */
+        .dialogue-content {
+            display: flex;
+            gap: 35px;
+            padding: 25px 30px;
+            background-color: rgba(255, 248, 230, 0.95);
+            align-items: flex-start;
+        }
+
+        .dialogue-img-container {
+            width: 300px;
+            height: auto;
+        }
+
+        .dialogue-img-secondary {
+            width: 100%;
+            height: 220px;
+            border: 3px solid #6a7b60;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .dialogue-text {
+            flex: 1;
+        }
+
+        .dialogue-text h4 {
+            color: #000;
+            font-size: 24px;
+            margin: 0 0 15px 0;
+            text-shadow: 0.5px 0.5px 1px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .dialogue-text h4:hover {
+            color: #B8860B;
+        }
+
+        .dialogue-desc {
+            color: #5D4037;
+            font-size: 19px;
+            line-height: 2.0;
+            text-align: justify;
+            margin: 0;
+        }
+
+        .dialogue-desc strong {
+            color: #B8860B;
+        }
+
+        /* 回到顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 70px;
+            right: 25px;
+            width: 110px;
+            height: 46px;
+            background-color: #6a7b60;
+            border: 3px solid #4a5b40;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8f5e8;
+            font-size: 17px;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-top:hover {
+            background-color: #4a5b40;
+            transform: translateY(-3px);
+        }
+
+        .back-to-top img {
+            width: 28px;
+            margin-right: 10px;
+        }
+
+        /* 版权声明区域 */
+        footer {
+            padding: 20px;
+            text-align: center;
+            font-family: '微软雅黑', sans-serif;
+            color: #f8f5e8;
+            background: #2c5e2e;
+            border-top: 1px solid #1a3d1c;
+            margin-top: 50px;
+        }
+
+        footer p {
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        footer p:last-child {
+            margin: 10px 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 跑马灯动画 */
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-bar a {
+                font-size: 15px;
+            }
+
+            .container {
+                margin: 60px auto 40px;
+            }
+
+            .relic-item, .video-text-wrapper, .dialogue-content {
+                flex-direction: column;
+            }
+
+            .relic-content {
+                flex-direction: column;
+            }
+
+            .relic-img, .image-section, .video-section, .dialogue-img-container {
+                width: 100%;
+                max-width: 350px;
+                height: auto;
+                aspect-ratio: 4/3;
+                margin: 0 auto;
+            }
+
+            .module-title {
+                height: 60px;
+                font-size: 24px;
+            }
+
+            .module-title::after {
+                left: 60px;
+                opacity: 0.9;
+            }
+
+            .title-icon {
+                width: 60px;
+            }
+
+            .title-text {
+                padding-left: 20px;
+            }
+
+            .dialogue-desc, .video-desc p {
+                font-size: 17px;
+            }
+
+            .video-desc h4, .relic-text h4, .dialogue-text h4 {
+                font-size: 22px !important;
+                text-align: center;
+                margin-top: 15px !important;
+                padding-left: 0 !important;
+            }
+
+            .poem-line {
+                padding-left: 25px;
+                font-size: 18px;
+                margin: 10px 0;
+            }
+
+            .relic-text a {
+                line-height: 3.0;
+            }
+
+            .poem-line::before {
+                width: 14px;
+                height: 14px;
+            }
+
+            /* 移动端跑马灯适配 */
+            .sanxingdui-notice {
+                padding: 8px 0 !important;
+            }
+
+            .notice-title {
+                left: 10px !important;
+                font-size: 14px !important;
+            }
+
+            .notice-scroll-wrap {
+                margin: 0 60px 0 80px !important;
+            }
+
+            .notice-list li {
+                padding: 0 15px !important;
+                font-size: 14px !important;
+            }
+        }
+
+        /* 祀境导幽人浮动状态栏样式（仅保留单个标签） */
+        .floating-status {
+            position: fixed;
+            padding: 14px 28px;
+            background: rgba(20, 15, 10, 0.9);
+            border: 3px solid #0f7d49;
+            border-radius: 10px;
+            color: #f8d568;
+            font-family: "Ma Shan Zheng", "SimSun", serif;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 9999;
+            box-shadow: 0 0 20px rgba(15, 125, 73, 0.6),
+                        0 0 15px rgba(248, 213, 104, 0.5),
+                        inset 0 0 10px rgba(248, 213, 104, 0.4);
+            transition: all 0.3s ease;
+            user-select: none;
+            animation: goldShine 2s linear infinite;
+        }
+
+        @keyframes goldShine {
+            0% {
+                color: #f8d568;
+                text-shadow: 0 0 5px #f8d568, 0 0 10px #f5c745, 0 0 15px #e6b830;
+            }
+            50% {
+                color: #fef0a0;
+                text-shadow: 0 0 8px #fef0a0, 0 0 15px #fdd835, 0 0 20px #fbc02d, 0 0 25px #f9a825;
+            }
+            100% {
+                color: #f8d568;
+                text-shadow: 0 0 5px #f8d568, 0 0 10px #f5c745, 0 0 15px #e6b830;
+            }
+        }
+
+        .floating-status:hover {
+            background: rgba(20, 15, 10, 0.9);
+            border-color: #0f7d49;
+            transform: scale(1.1); /* hover时轻微放大（可选） */
+            box-shadow: 0 0 20px rgba(15, 125, 73, 0.6),
+                        0 0 15px rgba(248, 213, 104, 0.5),
+                        inset 0 0 10px rgba(248, 213, 104, 0.4);
+            animation: goldShine 2s linear infinite;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 顶部背景图 -->
+    <img src="6.jpg" class="top-img" alt="三星堆背景图">
+    
+    <!-- 导航栏 -->
+    <div class="nav-bar">
+        <ul>
+            <li><a href="古蜀神游•三星堆.html" target="_blank">首页</a></li>
+            <li><a href="神工遗珍.html" target="_blank">神工遗珍</a></li>
+            <li><a href="古蜀探秘.html" target="_blank">古蜀探秘</a></li>
+            <li><a href="遗址漫游.html" target="_blank">遗址漫游</a></li>
+            <li><a href="文创雅集.html" target="_blank">文创雅集</a></li>
+            <li><a href="跨界联动.html" target="_blank">跨界联动</a></li>
+            <li><a href="文明对话.html" target="_blank">文明对话</a></li>
+        </ul>
+    </div>
+
+    <!-- 跑马灯公告 -->
+    <div class="sanxingdui-notice" style="width: 100%; 
+        background: var(--nav-bg);
+        color: var(--nav-text);
+        padding: 10px 0; overflow: hidden; position: relative; 
+        border: 2px solid var(--nav-border);
+        box-shadow: inset 0 0 15px rgba(0,0,0,0.3);">
+      <div class="notice-title" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); 
+          font-weight: bold; color: #32CD32;
+          text-shadow: 0 0 3px rgba(0,0,0,0.5);">公告公示</div>
+      
+      <div class="notice-scroll-wrap" style="margin: 0 80px 0 120px; overflow: hidden;">
+        <ul class="notice-list" style="margin: 0; padding: 0; list-style: none; display: inline-flex; 
+            white-space: nowrap; animation: scroll-left 30s linear infinite;">
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://travel.cnr.cn/dsywzl/20251204/t20251204_527449454.shtml" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              1. 三星堆博物馆新馆：文物保护贵在久久为功（<span style="color: #FFD700; font-weight: bold;">2025-12-04</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://baijiahao.baidu.com/s?id=1850440933814613389&wfr=spider&for=pc" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              2. 中法合拍纪录片《三星堆 古老的城市》今晚首播（<span style="color: #FFD700; font-weight: bold;">2025-12-03</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://baijiahao.baidu.com/s?id=1850462546170874546&wfr=spider&for=pc" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              3. 审美6G在线？古蜀人为何青睐“大眼睛”（<span style="color: #FFD700; font-weight: bold;">2025-12-03</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://tv.cctv.com/2025/09/27/VIDEuAIEE49e2Ccg5QhXckCa250927.shtml" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              4. 三星堆祭祀坑测年等研究新成果公布（<span style="color: #FFD700; font-weight: bold;">2025-09-27</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://travel.cnr.cn/dsywzl/20251204/t20251204_527449454.shtml" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              1. 三星堆博物馆新馆：文物保护贵在久久为功（<span style="color: #FFD700; font-weight: bold;">2025-12-04</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://baijiahao.baidu.com/s?id=1850440933814613389&wfr=spider&for=pc" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              2. 中法合拍纪录片《三星堆 古老的城市》今晚首播（<span style="color: #FFD700; font-weight: bold;">2025-12-03</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://baijiahao.baidu.com/s?id=1850462546170874546&wfr=spider&for=pc" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              3. 审美6G在线？古蜀人为何青睐“大眼睛”（<span style="color: #FFD700; font-weight: bold;">2025-12-03</span>）
+            </a>
+          </li>
+          <li style="padding: 0 30px; cursor: pointer; transition: all 0.3s; text-shadow: 0 0 2px rgba(0,0,0,0.5);">
+            <a href="https://tv.cctv.com/2025/09/27/VIDEuAIEE49e2Ccg5QhXckCa250927.shtml" target="_blank"
+               style="color: inherit; text-decoration: none;"
+               onmouseover="this.style.color='#32CD32'; this.style.textDecoration='underline'; this.parentElement.parentElement.style.animationPlayState='paused'"
+               onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--nav-text'); this.style.textDecoration='none'; this.parentElement.parentElement.style.animationPlayState='running'"
+               onclick="this.style.color='#32CD32'">
+              4. 三星堆祭祀坑测年等研究新成果公布（<span style="color: #FFD700; font-weight: bold;">2025-09-27</span>）
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 图片放大弹窗 -->
+    <div class="img-modal" id="imgModal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+
+    <div class="container">
+        <!-- 1. 神工遗珍模块 - 标题已整合到诗句上方，样式统一 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="10.png" alt="神工遗珍图标" class="title-icon">
+                <span class="title-text">神工遗珍</span>
+            </h3>
+            <div class="relic-item">
+                <div class="relic-content">
+                    <img src="9.png" alt="青铜纵目面具" class="relic-img zoom-img" onclick="event.stopPropagation(); openModal(this.src)">
+                    <div class="relic-text">
+                        <!-- 标题直接写在这里，样式由CSS的.relic-text h4控制 -->
+                        <h4 onclick="window.open('神工遗珍.html', '_blank')">古蜀神工：千年遗珍的文明回响</h4>
+                        <a href="神工遗珍.html" target="_blank">神工惊世越尘埃，古蜀遗珍映日来</a>
+                        <a href="神工遗珍.html" target="_blank">神物在野藏玄奥，青铜纵目证悠哉</a>
+                        <a href="神工遗珍.html" target="_blank">金杖权尊彰旧事，神树辉映照高台</a>
+                        <a href="神工遗珍.html" target="_blank">千年凝望纹符处，秘宝通神画卷开</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 古蜀探秘模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="11.png" alt="古蜀探秘图标" class="title-icon">
+                <span class="title-text">古蜀探秘</span>
+            </h3>
+            <div class="video-text-wrapper">
+                <div class="video-section" id="videoContainer1">
+                    <iframe 
+                        src="https://player.bilibili.com/player.html?bvid=BV1h34y1p7ge&autoplay=1&muted=1&loop=1&controls=1&danmaku=0&hotkey=0&share=0&fav=0&like=0&coin=0&recommend=0&as_wide=0" 
+                        allowfullscreen 
+                        id="sanxingduiVideo1">
+                    </iframe>
+                    <div class="fullscreen-tip">全屏自动解锁声音</div>
+                </div>
+                <div class="video-desc">
+                    <h4 onclick="window.open('古蜀探秘.html', '_blank')">三星堆8号坑探秘：一坑藏千像，古蜀惊现世</h4>
+                    <p class="poem-line" onclick="window.open('古蜀探秘.html', '_blank')">八坑启壤见真章，青铜凝眸越古荒。</p>
+                    <p class="poem-line" onclick="window.open('古蜀探秘.html', '_blank')">头像盈坑超往岁，神容映世耀新光。</p>
+                    <p class="poem-line" onclick="window.open('古蜀探秘.html', '_blank')">千年秘藏今初露，万载文明待解详。</p>
+                    <p class="poem-line" onclick="window.open('古蜀探秘.html', '_blank')">发掘现场藏玄奥，古蜀风华再启航～</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 遗址漫游模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="13.png" alt="遗址漫游图标" class="title-icon">
+                <span class="title-text">遗址漫游</span>
+            </h3>
+            <div class="video-text-wrapper">
+                <div class="image-section">
+                    <img src="9.jpg" alt="遗址漫游照片" class="zoom-img" onclick="openModal(this.src)">
+                </div>
+                <div class="video-desc">
+                    <h4 onclick="window.open('遗址漫游.html', '_blank')">遗址漫游：一馆藏古蜀，一步越千年</h4>
+                    <p class="poem-line" onclick="window.open('遗址漫游.html', '_blank')">蜀地寻踪入古垣，馆中遗珍映千年。</p>
+                    <p class="poem-line" onclick="window.open('遗址漫游.html', '_blank')">一砖一瓦藏幽事，一步一观叩史篇。</p>
+                    <p class="poem-line" onclick="window.open('遗址漫游.html', '_blank')">VR穿尘临祭地，实拍触景感先贤。</p>
+                    <p class="poem-line" onclick="window.open('遗址漫游.html', '_blank')">漫游不必辞千里，文明风华在此间。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 文创雅集模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="14.png" alt="文创雅集图标" class="title-icon">
+                <span class="title-text">文创雅集</span>
+            </h3>
+            <div class="video-text-wrapper">
+                <div class="image-section">
+                    <img src="8.jpg" alt="三星堆文创产品" class="zoom-img" onclick="openModal(this.src)">
+                </div>
+                <div class="video-desc">
+                    <h4 onclick="window.open('文创雅集.html', '_blank')">三星堆文具赋：笔载古蜀韵，笺藏千年魂</h4>
+                    <p class="poem-line" onclick="window.open('文创雅集.html', '_blank')">青铜纹样缀笔杆，纵目凝眸入书签。</p>
+                    <p class="poem-line" onclick="window.open('文创雅集.html', '_blank')">文具新生承古韵，墨香漫染越千年。</p>
+                    <p class="poem-line" onclick="window.open('文创雅集.html', '_blank')">一握便赴文明约，半卷犹听古蜀言。</p>
+                    <p class="poem-line" onclick="window.open('文创雅集.html', '_blank')">学习时光添雅趣，神工遗珍伴书桌～</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 跨界联动模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="15.png" alt="跨界联动图标" class="title-icon">
+                <span class="title-text">跨界联动</span>
+            </h3>
+            <div class="video-text-wrapper">
+                <div class="image-section">
+                    <img src="10.jpg" alt="跨界联动照片" class="zoom-img" onclick="openModal(this.src)">
+                </div>
+                <div class="video-desc">
+                    <h4 onclick="window.open('跨界联动.html', '_blank')">三星堆IP破圈记：青铜焕潮韵，千年越古程</h4>
+                    <p class="poem-line" onclick="window.open('跨界联动.html', '_blank')">青铜纹样破尘嚣，潮物新生缀日常。</p>
+                    <p class="poem-line" onclick="window.open('跨界联动.html', '_blank')">数藏流光凝古韵，文旅牵线赴新章。</p>
+                    <p class="poem-line" onclick="window.open('跨界联动.html', '_blank')">千年遗产逢今岁，跨界巧思绽异香。</p>
+                    <p class="poem-line" onclick="window.open('跨界联动.html', '_blank')">文明出圈多妙趣，解锁时光新玩法～</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. 文明对话模块 -->
+        <div class="module">
+            <h3 class="module-title">
+                <img src="16.png" alt="文明对话图标" class="title-icon">
+                <span class="title-text">文明对话</span>
+            </h3>
+            <div class="dialogue-content">
+                <div class="dialogue-img-container">
+                    <img src="7.jpg" alt="三星堆文明对话" class="dialogue-img-secondary zoom-img" onclick="openModal(this.src)">
+                </div>
+                <div class="dialogue-text">
+                    <h4 onclick="window.open('文明对话.html', '_blank')">探秘三星堆：古蜀文明照寰宇，千年密码映互鉴</h4>
+                    <p class="poem-line" onclick="window.open('文明对话.html', '_blank')">古蜀文脉溯星河，三星堆光越世罗。</p>
+                    <p class="poem-line" onclick="window.open('文明对话.html', '_blank')">一坑一器藏玄奥，一纹一符记逝波。</p>
+                    <p class="poem-line" onclick="window.open('文明对话.html', '_blank')">纵目遥凝天地阔，神工暗契古今和。</p>
+                    <p class="poem-line" onclick="window.open('文明对话.html', '_blank')">文明互鉴千年路，解锁密码耀万国。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-space"></div>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <img src="8.png" alt="三星堆图标">
+        <span>回到顶部</span>
+    </div>
+
+    <!-- 版权声明区域 -->
+    <footer>
+        <p>
+            © 2025 广东财贸职业学院清远校区·执行官队 <br>
+            三星堆文化探索主题网站 | 学习研究类前端作业 <br>
+            作业完成时间：2025年12月14日
+        </p>
+        <p>
+            部分素材来源于三星堆博物馆等官方机构，版权归原作者所有，仅用于学习交流，禁止商用。
+        </p>
+    </footer>
+
+    <!-- 祀境导幽人浮动状态栏（仅保留单个标签） -->
+    <div class="floating-status" id="floatingNav">
+        祀境导幽人
+    </div>
+
+    <script>
+        // 图片放大弹窗逻辑
+        const modal = document.getElementById("imgModal");
+        const modalImg = document.getElementById("modalImg");
+
+        function openModal(src) {
+            modal.style.display = "flex";
+            modalImg.src = src;
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+            document.body.style.overflow = "auto";
+        }
+
+        // 点击弹窗外部关闭
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // 视频控制逻辑
+        const videoIframe = document.getElementById('sanxingduiVideo1');
+        let isFullscreen = false;
+
+        function handleFullscreenChange() {
+            isFullscreen = !!document.fullscreenElement;
+            if (videoIframe) {
+                videoIframe.contentWindow.postMessage({
+                    'event': 'command',
+                    'func': 'setMuted',
+                    'args': [!isFullscreen]
+                }, 'https://player.bilibili.com');
+            }
+        }
+
+        window.addEventListener('fullscreenchange', handleFullscreenChange);
+        window.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        window.addEventListener('mozfullscreenchange', handleFullscreenChange);
+
+        window.addEventListener('load', () => {
+            if (videoIframe) {
+                videoIframe.contentWindow.postMessage({
+                    'event': 'command',
+                    'func': 'setLoop',
+                    'args': [true]
+                }, 'https://player.bilibili.com');
+
+                videoIframe.contentWindow.postMessage({
+                    'event': 'command',
+                    'func': 'setMuted',
+                    'args': [true]
+                }, 'https://player.bilibili.com');
+
+                videoIframe.contentWindow.addEventListener('message', (e) => {
+                    if (e.origin === 'https://player.bilibili.com' && e.data?.event === 'ended') {
+                        videoIframe.contentWindow.postMessage({
+                            'event': 'command',
+                            'func': 'playVideo',
+                            'args': []
+                        }, 'https://player.bilibili.com');
+                    }
+                });
+            }
+        });
+
+        // 祀境导幽人浮动状态栏 JS 逻辑
+        const floatingNav = document.getElementById('floatingNav');
+        let windowWidth = window.innerWidth;
+        let windowHeight = window.innerHeight;
+        const navWidth = floatingNav.offsetWidth;
+        const navHeight = floatingNav.offsetHeight;
+        const speed = 0.8; // 移动速度减慢（原1.8→0.8，数值越小越慢）
+        let angle = Math.random() * Math.PI * 2;
+        let x = Math.random() * (windowWidth - navWidth);
+        let y = Math.random() * (windowHeight - navHeight);
+        let isMoving = true;
+
+        // 窗口大小适配
+        window.addEventListener('resize', () => {
+            windowWidth = window.innerWidth;
+            windowHeight = window.innerHeight;
+        });
+
+        // 无规则移动函数
+        function moveRandomly() {
+            if (!isMoving) return;
+            let dx = Math.cos(angle) * speed;
+            let dy = Math.sin(angle) * speed;
+            x += dx;
+            y += dy;
+
+            // 边界柔和反弹
+            if (x <= 0 || x >= windowWidth - navWidth) {
+                angle = Math.PI - angle;
+                x = Math.max(0, Math.min(x, windowWidth - navWidth));
+            }
+            if (y <= 0 || y >= windowHeight - navHeight) {
+                angle = -angle;
+                y = Math.max(0, Math.min(y, windowHeight - navHeight));
+            }
+
+            // 更新位置
+            floatingNav.style.left = `${x}px`;
+            floatingNav.style.top = `${y}px`;
+            requestAnimationFrame(moveRandomly);
+        }
+
+        // hover时暂停移动，离开时恢复
+        floatingNav.addEventListener('mouseenter', () => {
+            isMoving = false;
+        });
+        floatingNav.addEventListener('mouseleave', () => {
+            isMoving = true;
+            moveRandomly();
+        });
+
+        // 点击直接跳转"祀境导幽人"网页（确保文件名与跳转地址一致）
+        floatingNav.addEventListener('click', () => {
+            window.open('祀境导幽人.html', '_blank'); // 新窗口打开，若想当前窗口打开则用 window.location.href = '祀境导幽人.html'
+        });
+
+        // 初始化：启动移动
+        window.addEventListener('load', () => {
+            floatingNav.style.left = `${x}px`;
+            floatingNav.style.top = `${y}px`;
+            moveRandomly();
+        });
+    </script>
+</body>
+</html>

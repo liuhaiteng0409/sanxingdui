@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文明对话</title>
+    <link rel="icon" href="1.png" type="image/png" sizes="16x16">
+    <style>
+        /* 全局样式：完全还原初始版本 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f0e6;
+            font-family: "SimSun", serif;
+            background-image: url("11.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        /* 顶部背景图：还原初始样式 */
+        .top-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 3px solid #6a7b60;
+        }
+
+        /* 导航栏：完全还原初始样式 */
+        .nav-bar {
+            width: 100%;
+            height: 55px;
+            background-color: rgba(106, 123, 96, 0.95);
+            border-bottom: 2px solid #4a5b40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-bar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            width: 100%;
+            max-width: 1600px;
+        }
+
+        .nav-bar li {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .nav-bar li:not(:last-child)::after {
+            content: "⚜";
+            color: #4a5b40;
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .nav-bar a {
+            color: #f8f5e8;
+            text-decoration: none;
+            font-size: 19px;
+            padding: 15px 10px;
+            display: block;
+        }
+
+        .nav-bar a:hover {
+            color: #32CD32;
+        }
+
+        /* 3D立方体容器：适配初始页面结构 */
+        .cube-container {
+            width: 100%;
+            min-height: 80vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+            perspective: 2000px; /* 增大透视，减少重影 */
+        }
+
+        /* 立方体核心：消除重影，确保展开清晰 */
+        .cube {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease-out;
+            /* 初始展开角度：能同时看到前/左/上三个面 */
+            transform: rotateX(20deg) rotateY(45deg);
+            /* 消除重影关键：开启硬件加速 */
+            backface-visibility: hidden;
+            transform: translateZ(0);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 立方体每个面：彻底解决重影，确保独立显示 */
+        .cube-face {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border: 3px solid #d4c87c;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(212, 200, 124, 0.7);
+            /* 消除重影核心样式 */
+            backface-visibility: hidden;
+            transform: translateZ(1px);
+            background: #000; /* 黑色背景避免透色重影 */
+            /* 每个面独立层级，防止重叠 */
+            z-index: 1;
+        }
+
+        /* 解决不同面的层级冲突 */
+        .face-front { z-index: 6; transform: translateZ(225px); }
+        .face-back { z-index: 1; transform: rotateY(180deg) translateZ(225px); }
+        .face-left { z-index: 4; transform: rotateY(-90deg) translateZ(225px); }
+        .face-right { z-index: 2; transform: rotateY(90deg) translateZ(225px); }
+        .face-top { z-index: 5; transform: rotateX(90deg) translateZ(225px); }
+        .face-bottom { z-index: 3; transform: rotateX(-90deg) translateZ(225px); }
+
+        /* 视频样式：完全填充，无透色 */
+        .cube-face video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            /* 视频防重影 */
+            backface-visibility: hidden;
+        }
+
+        /* 悬停效果：仅当前面高亮，不影响其他面 */
+        .cube-face:hover {
+            border-color: #ffd700;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.9);
+            z-index: 10; /* 悬停面置顶 */
+        }
+
+        /* 回到顶部：还原初始样式 */
+        .back-to-top {
+            position: fixed;
+            bottom: 70px;
+            right: 25px;
+            width: 100px;
+            height: 42px;
+            background-color: #6a7b60;
+            border: 3px solid #4a5b40;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8f5e8;
+        }
+
+        .back-to-top img {
+            width: 26px;
+            margin-right: 8px;
+        }
+
+        /* 版权区域：完全还原初始样式 */
+        footer {
+            padding: 20px;
+            text-align: center;
+            font-family: '微软雅黑', sans-serif;
+            color: #ffffff;
+            background: #2E8B57;
+            border-top: 1px solid #1a3d1c;
+            margin-top: 50px;
+        }
+
+        footer p {
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        footer p:last-child {
+            margin: 10px 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 响应式适配：还原初始逻辑 */
+        @media (max-width: 768px) {
+            .nav-bar a {
+                font-size: 14px;
+            }
+            .cube {
+                width: 250px;
+                height: 250px;
+            }
+            .cube-face {
+                width: 250px;
+                height: 250px;
+            }
+            .face-front { transform: translateZ(125px); }
+            .face-back { transform: rotateY(180deg) translateZ(125px); }
+            .face-left { transform: rotateY(-90deg) translateZ(125px); }
+            .face-right { transform: rotateY(90deg) translateZ(125px); }
+            .face-top { transform: rotateX(90deg) translateZ(125px); }
+            .face-bottom { transform: rotateX(-90deg) translateZ(125px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部背景图：还原初始结构 -->
+    <img src="6.jpg" class="top-img" alt="三星堆背景图">
+    
+    <!-- 导航栏：完全还原初始代码 -->
+    <div class="nav-bar">
+        <ul>
+            <li><a href="古蜀神游•三星堆.html" target="_blank">首页</a></li>
+            <li><a href="神工遗珍.html" target="_blank">神工遗珍</a></li>
+            <li><a href="古蜀探秘.html" target="_blank">古蜀探秘</a></li>
+            <li><a href="遗址漫游.html" target="_blank">遗址漫游</a></li>
+            <li><a href="文创雅集.html" target="_blank">文创雅集</a></li>
+            <li><a href="跨界联动.html" target="_blank">跨界联动</a></li>
+            <li><a href="文明对话.html" target="_blank">文明对话</a></li>
+        </ul>
+    </div>
+
+    <!-- 主容器：还原初始结构 -->
+    <div class="container">
+        <!-- 3D立方体 -->
+        <div class="cube-container" id="cubeContainer">
+            <div class="cube" id="cube">
+                <!-- 6个面，无重影，展开可见 -->
+                <div class="cube-face face-front">
+                    <video muted loop playsinline preload="auto">
+                        <source src="1.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="cube-face face-back">
+                    <video muted loop playsinline preload="auto">
+                        <source src="2.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="cube-face face-left">
+                    <video muted loop playsinline preload="auto">
+                        <source src="3.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="cube-face face-right">
+                    <video muted loop playsinline preload="auto">
+                        <source src="4.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="cube-face face-top">
+                    <video muted loop playsinline preload="auto">
+                        <source src="5.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="cube-face face-bottom">
+                    <video muted loop playsinline preload="auto">
+                        <source src="6.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-space"></div>
+    </div>
+
+    <!-- 回到顶部：还原初始代码 -->
+    <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <img src="8.png" alt="三星堆图标">
+        <span>回到顶部</span>
+    </div>
+
+    <!-- 版权信息：完全还原初始代码 -->
+    <footer>
+        <p>
+            © 2025 广东财贸职业学院清远校区·执行官队 <br>
+            三星堆文化探索主题网站 | 学习研究类前端作业 <br>
+            作业完成时间：2025年12月14日
+        </p>
+        <p>
+            部分素材来源于三星堆博物馆等官方机构，版权归原作者所有，仅用于学习交流，禁止商用。
+        </p>
+    </footer>
+
+    <script>
+        // 核心变量
+        const cubeContainer = document.getElementById('cubeContainer');
+        const cube = document.getElementById('cube');
+        const cubeFaces = document.querySelectorAll('.cube-face');
+        const videos = document.querySelectorAll('.cube-face video');
+        let isDragging = false;
+        let startX, startY;
+        let rotX = 20, rotY = 45; // 初始展开角度，清晰可见多个面
+        let isFullscreen = false;
+        let currentVideo = null;
+
+        // 初始化视频播放
+        window.addEventListener('load', () => {
+            videos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(err => console.log('视频自动播放:', err));
+            });
+        });
+
+        // 拖拽旋转：流畅且不重影
+        cubeContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            cube.style.transition = 'none';
+            e.stopPropagation();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            // 适中的旋转灵敏度，确保展开操作顺滑
+            rotY += dx * 0.6;
+            rotX -= dy * 0.6;
+            // 限制旋转角度，保持展开状态，避免过度翻转
+            rotX = Math.max(-30, Math.min(45, rotX));
+            rotY = Math.max(-120, Math.min(120, rotY));
+            // 应用旋转，确保硬件加速
+            cube.style.transform = `translateZ(0) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+            startX = e.clientX;
+            startY = e.clientY;
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                cube.style.transition = 'transform 0.4s ease-out';
+            }
+        });
+
+        // 视频播放逻辑：点击全屏，点击视频/空白处退出（无需ESC）
+        cubeFaces.forEach((face, index) => {
+            const video = face.querySelector('video');
+            
+            face.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                
+                // 退出全屏逻辑
+                if (isFullscreen && currentVideo === video) {
+                    exitFullscreen();
+                    return;
+                }
+
+                // 播放当前视频
+                currentVideo = video;
+                video.muted = false;
+                videos.forEach((v, i) => {
+                    i === index ? (v.currentTime=0, v.play()) : v.pause();
+                });
+
+                // 进入全屏
+                try {
+                    if (video.requestFullscreen) await video.requestFullscreen();
+                    else if (video.webkitRequestFullscreen) await video.webkitRequestFullscreen();
+                    isFullscreen = true;
+                    video.style.pointerEvents = 'auto';
+                    video.addEventListener('click', exitFullscreenHandler);
+                } catch (err) {
+                    console.log('全屏请求失败:', err);
+                }
+            });
+        });
+
+        // 退出全屏函数
+        function exitFullscreen() {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            isFullscreen = false;
+            
+            if (currentVideo) {
+                currentVideo.removeEventListener('click', exitFullscreenHandler);
+                currentVideo.style.pointerEvents = 'none';
+                currentVideo.muted = true;
+                currentVideo = null;
+            }
+            
+            videos.forEach(video => video.play());
+        }
+
+        function exitFullscreenHandler(e) {
+            e.stopPropagation();
+            exitFullscreen();
+        }
+
+        // 监听全屏状态变化
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                isFullscreen = false;
+                if (currentVideo) {
+                    currentVideo.removeEventListener('click', exitFullscreenHandler);
+                    currentVideo.style.pointerEvents = 'none';
+                    currentVideo.muted = true;
+                    currentVideo = null;
+                }
+                videos.forEach(video => video.play());
+            }
+        });
+
+        // 点击空白处退出全屏
+        document.addEventListener('click', (e) => {
+            if (isFullscreen && e.target !== currentVideo) exitFullscreen();
+        });
+    </script>
+</body>
+</html>

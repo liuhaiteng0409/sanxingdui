@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古蜀神游·登录</title>
+    <!-- 浏览器标签栏图标替换为1.png -->
+    <link rel="icon" href="1.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 背景图基础样式（取消暗化，全屏覆盖） */
+        body {
+            background: url('1.jpg') center/cover no-repeat fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center; /* 垂直居中 */
+            justify-content: center; /* 水平居中 */
+            padding: 20px;
+            font-family: "微软雅黑", "楷体", sans-serif;
+        }
+        /* 登录表单容器（居中显示+响应式） */
+        .projection-form {
+            background: rgba(70, 55, 35, 0.3);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 60px rgba(180, 150, 90, 0.6);
+            border: 3px solid rgba(180, 150, 90, 0.8);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: row;
+            max-width: 850px;
+            min-height: 450px;
+            width: 100%;
+            animation: fadeIn 0.8s ease-out;
+        }
+        /* 左侧照片：修复显示问题 */
+        .side-photo {
+            width: 50%; /* 确保占一半宽度 */
+            flex-shrink: 0; /* 防止图片被压缩 */
+            background: url('2.jpg') center center/cover no-repeat; /* 修正background属性 */
+            border-right: 3px solid rgba(180, 150, 90, 0.8);
+            border-radius: 17px 0 0 17px;
+            min-height: 100%; /* 确保高度撑满 */
+            position: relative; /* 添加定位 */
+            z-index: 1; /* 确保在装饰层上方 */
+        }
+        /* 青铜纹理动态装饰 */
+        .projection-form::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 3px solid transparent;
+            background: linear-gradient(45deg, #8B7355, #D4AF37, #8B7355, #D4AF37) border-box;
+            background-size: 200% 200%;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: borderFlow 8s linear infinite;
+            z-index: 2; /* 确保在图片上方 */
+        }
+        /* 输入框样式（优化文字居中+焦点动画） */
+        .form-input {
+            background-color: rgba(25, 20, 15, 0.9);
+            border: 1px solid #B4965A;
+            color: #F0E6D2;
+            box-shadow: 0 0 15px rgba(180, 150, 90, 0.3);
+            border-radius: 10px;
+            padding: 14px 15px;
+            padding-left: 45px; /* 给左侧图标留充足空间 */
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.7);
+            border-color: #D4AF37;
+            outline: none;
+            transform: translateY(-1px);
+        }
+        .form-input::placeholder {
+            color: #B4965A;
+            opacity: 0.8;
+        }
+        /* 验证码显示样式（优化点击反馈） */
+        .captcha-display {
+            background-color: rgba(139, 115, 85, 0.45);
+            border: 1px solid #B4965A;
+            color: #F0E6D2;
+            font-weight: bold;
+            font-size: 15px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 90px;
+            box-shadow: 0 0 10px rgba(180, 150, 90, 0.2);
+        }
+        .captcha-display:hover {
+            background-color: rgba(180, 150, 90, 0.6);
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(180, 150, 90, 0.5);
+        }
+        /* 登录按钮（强化渐变+ hover动画） */
+        .login-btn {
+            background: linear-gradient(90deg, #A67C52, #D4AF37, #A67C52);
+            background-size: 200% 100%;
+            color: #1A150E;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 0;
+            font-size: 18px;
+            transition: all 0.4s ease;
+            letter-spacing: 2px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(180, 150, 90, 0.4);
+        }
+        .login-btn:hover {
+            background-position: 100% 0;
+            transform: translateY(-4px);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        }
+        .login-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+            transform: none;
+            box-shadow: 0 0 10px rgba(180, 150, 90, 0.3);
+        }
+        /* 错误提示样式（优化显示效果） */
+        .error-tip {
+            background: rgba(120, 40, 40, 0.4);
+            border-left: 4px solid #C53030;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #ffcccc;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            animation: shake 0.3s ease;
+        }
+        /* 加载页样式：全新方案（无img标签，纯背景图实现） */
+        .loader-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 9999;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            /* 核心：背景图全屏拉伸+完整显示（无裁剪、无黑边） */
+            background-image: url("5.jpg");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: 100% 100%; /* 强制铺满整个屏幕，图片按比例拉伸 */
+        }
+        /* 加载内容：居中显示在背景图上方 */
+        .loader-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+        .doll-container {
+            width: 220px;
+            height: 110px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .run-doll {
+            width: 90px;
+            height: 110px;
+            background-image: url("run1.png");
+            background-size: 100% 100%;
+            filter: drop-shadow(0 0 5px #FFD700);
+            animation: run 2s steps(4) infinite,
+                       move 5s linear forwards;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        /* 加载文字动画优化 */
+        .loader-text {
+            font-size: 26px;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            letter-spacing: 8px;
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+        }
+        .loader-text span {
+            animation: bounce 1s ease-in-out infinite;
+        }
+        .loader-text span:nth-child(1) { animation-delay: 0s; }
+        .loader-text span:nth-child(2) { animation-delay: 0.1s; }
+        .loader-text span:nth-child(3) { animation-delay: 0.2s; }
+        .loader-text span:nth-child(4) { animation-delay: 0.3s; }
+        .loader-text span:nth-child(5) { animation-delay: 0.4s; }
+        .loader-text span:nth-child(6) { animation-delay: 0.5s; }
+        .loader-text span:nth-child(7) { animation-delay: 0.6s; }
+        /* 进度条样式优化 */
+        .loader-progress {
+            width: 350px;
+            height: 10px;
+            background-color: rgba(255, 215, 0, 0.2);
+            border-radius: 5px;
+            margin-top: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #FFD700;
+            width: 0;
+            border-radius: 5px;
+            animation: progress 5s linear forwards;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+        /* 输入框左侧图标容器样式 */
+        .input-icon-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #B4965A;
+            z-index: 1;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+        .form-input:focus + .input-icon {
+            color: #D4AF37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+        }
+        /* 密码显示/隐藏图标样式 */
+        #togglePwd {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #B4965A;
+            cursor: pointer;
+            z-index: 1;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+        #togglePwd:hover {
+            color: #D4AF37;
+        }
+        /* 表单标题样式（恢复原样式，无图片） */
+        .form-title {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(180, 150, 90, 0.5);
+        }
+        .form-title h1 {
+            font-size: 28px;
+            color: #F0E6D2;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(180, 150, 90, 0.8);
+            font-family: "楷体", serif;
+        }
+        .form-title p {
+            font-size: 16px;
+            color: #D4AF37;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+        .title-divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #D4AF37, transparent);
+            margin: 0 auto;
+        }
+        /* 动画定义 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes borderFlow {
+            0% { background-position: 0 0; }
+            100% { background-position: 200% 200%; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        @keyframes run {
+            0% { background-image: url("run1.png"); }
+            25% { background-image: url("run2.png"); }
+            50% { background-image: url("run3.png"); }
+            75% { background-image: url("run4.png"); }
+        }
+        @keyframes move {
+            0% { left: 0; }
+            100% { left: calc(100% - 90px); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes progress {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        /* 响应式适配（移动端） */
+        @media (max-width: 768px) {
+            .projection-form {
+                flex-direction: column;
+                min-height: auto;
+            }
+            .side-photo {
+                width: 100%;
+                height: 250px; /* 移动端调整高度 */
+                border-right: none;
+                border-bottom: 3px solid rgba(180, 150, 90, 0.8);
+                border-radius: 17px 17px 0 0;
+            }
+            .form-title h1 {
+                font-size: 24px;
+            }
+            .loader-text {
+                font-size: 20px;
+                letter-spacing: 5px;
+            }
+            .loader-progress {
+                width: 250px;
+            }
+            /* 移动端背景图同样全屏拉伸 */
+            .loader-page {
+                background-size: 100% 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录表单容器（居中显示） -->
+    <div class="projection-form" id="loginPage">
+        <!-- 左侧照片 -->
+        <div class="side-photo"></div>
+        
+        <!-- 右侧表单区域 -->
+        <div class="p-10 w-1/2 flex flex-col justify-center">
+            <!-- 标题（恢复原样式，无图片） -->
+            <div class="form-title">
+                <h1>古蜀神游·登录</h1>
+                <p>输入秘钥，解锁三星堆秘境</p>
+                <div class="title-divider"></div>
+            </div>
+
+            <!-- 登录表单 -->
+            <form id="shenshuLogin" class="space-y-6">
+                <!-- 探秘者代号 -->
+                <div class="input-icon-wrapper">
+                    <input 
+                        type="text" 
+                        placeholder="探秘者代号" 
+                        class="form-input"
+                        required
+                        id="userCode"
+                    >
+                    <i class="fa fa-user input-icon"></i>
+                </div>
+
+                <!-- 古蜀秘钥 -->
+                <div class="input-icon-wrapper">
+                    <input 
+                        type="password" 
+                        placeholder="古蜀秘钥" 
+                        class="form-input"
+                        required
+                        id="userPwd"
+                    >
+                    <i class="fa fa-lock input-icon"></i>
+                    <i class="fa fa-eye-slash" id="togglePwd"></i>
+                </div>
+
+                <!-- 青铜验证码 -->
+                <div class="flex gap-4 items-center">
+                    <div class="input-icon-wrapper flex-1">
+                        <input 
+                            type="text" 
+                            placeholder="青铜验证码" 
+                            class="form-input"
+                            required
+                            id="userCaptcha"
+                        >
+                        <i class="fa fa-shield input-icon"></i>
+                    </div>
+                    <!-- 验证码显示区域 -->
+                    <div class="captcha-display" id="captchaDisplay"></div>
+                </div>
+
+                <!-- 错误提示 -->
+                <div class="error-tip" id="errorTip">
+                    <i class="fa fa-exclamation-circle mr-3 text-lg"></i>
+                    <span>神明未接纳祭礼！请检查账号、秘钥或验证码</span>
+                </div>
+
+                <!-- 登录按钮 -->
+                <div>
+                    <button 
+                        type="submit" 
+                        class="login-btn"
+                        id="loginBtn"
+                    >
+                        祀神启秘境
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 加载页：纯背景图方案（无img标签，无嵌套容器） -->
+    <div class="loader-page" id="loaderPage">
+        <div class="loader-content">
+            <div class="doll-container">
+                <div class="run-doll"></div>
+            </div>
+            <div class="loader-text">
+                <span>灵</span>
+                <span>坛</span>
+                <span>待</span>
+                <span>君</span>
+                <span>襄</span>
+                <span>…</span>
+                <span>…</span>
+            </div>
+            <div class="loader-progress">
+                <div class="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 古蜀文物验证码列表
+        const captchaItems = [
+            '金面具', '神树', '纵目面具', '玉璋', '铜尊',
+            '青铜神坛', '太阳轮', '青铜鸟', '金杖', '跪坐人像'
+        ];
+        const captchaDisplay = document.getElementById('captchaDisplay');
+        const captchaInput = document.getElementById('userCaptcha');
+        let currentCaptcha = '';
+
+        // DOM元素
+        const loginPage = document.getElementById('loginPage');
+        const loaderPage = document.getElementById('loaderPage');
+        const loginForm = document.getElementById('shenshuLogin');
+        const userCode = document.getElementById('userCode');
+        const userPwd = document.getElementById('userPwd');
+        const errorTip = document.getElementById('errorTip');
+        const togglePwd = document.getElementById('togglePwd');
+
+        // 生成随机验证码（页面加载时默认随机）
+        function generateRandomCaptcha() {
+            const randomIndex = Math.floor(Math.random() * captchaItems.length);
+            currentCaptcha = captchaItems[randomIndex];
+            captchaDisplay.textContent = currentCaptcha;
+        }
+
+        // 页面加载时生成初始验证码
+        window.onload = () => {
+            generateRandomCaptcha();
+            // 给输入框添加聚焦动画触发
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', () => {
+                    input.parentElement.classList.remove('focused');
+                });
+            });
+        };
+
+        // 点击验证码刷新
+        captchaDisplay.onclick = () => {
+            generateRandomCaptcha();
+            captchaInput.value = '';
+            captchaInput.classList.remove('border-red-500');
+        };
+
+        // 密码显示/隐藏
+        togglePwd.onclick = () => {
+            const isPassword = userPwd.type === 'password';
+            userPwd.type = isPassword ? 'text' : 'password';
+            togglePwd.className = `fa fa-${isPassword ? 'eye' : 'eye-slash'}`;
+        };
+
+        // 登录验证（优化错误提示逻辑）
+        loginForm.onsubmit = (e) => {
+            e.preventDefault();
+            const code = userCode.value.trim();
+            const pwd = userPwd.value.trim();
+            const captcha = captchaInput.value.trim();
+
+            // 重置错误样式
+            userCode.classList.remove('border-red-500');
+            userPwd.classList.remove('border-red-500');
+            captchaInput.classList.remove('border-red-500');
+            errorTip.style.display = 'none';
+
+            // 验证逻辑（用户名：执行官，密码：666666）
+            if (code === '执行官' && pwd === '666666' && captcha === currentCaptcha) {
+                // 登录按钮加载动画
+                const loginBtn = document.getElementById('loginBtn');
+                loginBtn.disabled = true;
+                loginBtn.textContent = '秘境开启中...';
+                loginBtn.style.background = 'linear-gradient(90deg, #A67C52, #8B7355, #A67C52)';
+
+                // 延迟显示加载页（模拟登录处理）
+                setTimeout(() => {
+                    loginPage.style.display = 'none';
+                    loaderPage.style.display = 'flex';
+
+                    // 5秒后在当前标签页跳转至三星堆主页面（单标签跳转）
+                    setTimeout(() => {
+                        window.location.href = "古蜀神游•三星堆.html"; // 直接跳转，不新建标签
+                    }, 5000);
+                }, 800);
+            } else {
+                errorTip.style.display = 'flex';
+                if (code !== '执行官') userCode.classList.add('border-red-500');
+                if (pwd !== '666666') userPwd.classList.add('border-red-500');
+                if (captcha !== currentCaptcha) captchaInput.classList.add('border-red-500');
+            }
+        };
+    </script>
+</body>
+</html>

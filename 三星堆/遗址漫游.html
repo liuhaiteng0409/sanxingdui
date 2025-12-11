@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遗址漫游</title>
+    <link rel="icon" href="1.png" type="image/png" sizes="16x16">
+    <style>
+        /* 全局样式 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+        /* 回到主页面按钮（带17.png图标） */
+        .back-btn {
+            position: fixed;
+            right: 20px;
+            top: 60%;
+            z-index: 999;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #2c5e2e;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+        .back-btn img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+        /* VR全景 */
+        .vr-box {
+            width: 100vw;
+            height: 85vh;
+            border: 0;
+        }
+        /* 完整版权区域 */
+        footer {
+            padding: 25px;
+            text-align: center;
+            font-family: '微软雅黑', sans-serif;
+            color: #f8f5e8;
+            background: #2c5e2e;
+            border-top: 1px solid #1a3d1c;
+            width: 100%;
+        }
+        footer p {
+            margin: 0;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 多标签跳转按钮（带17.png图标） -->
+    <button class="back-btn" onclick="window.open('古蜀神游•三星堆.html', '_blank')">
+        <img src="17.png" alt="主页面图标">
+        回到主页面
+    </button>
+
+    <!-- VR全景（原链接） -->
+    <iframe 
+        class="vr-box"
+        src="https://www.720yun.com/t/aevkchihz2q#scene_id=67834446" 
+        allow="vr; gyroscope; accelerometer"
+    ></iframe>
+
+    <!-- 完整版权内容 -->
+    <footer>
+        <p>
+            © 2025 广东财贸职业学院清远校区·执行官队 <br>
+            三星堆文化探索主题网站 | 学习研究类前端作业 <br>
+            作业完成时间：2025年12月14日
+        </p>
+        <p>
+            部分素材来源于三星堆博物馆等官方机构，版权归原作者所有，仅用于学习交流，禁止商用。
+        </p>
+    </footer>
+
+    <script>
+        // 隐藏VR广告
+        window.onload = function() {
+            try {
+                const iframeDoc = document.querySelector('.vr-box').contentDocument;
+                const adEls = iframeDoc.querySelectorAll('[class*="ad"], [class*="banner"], [class*="logo"]');
+                adEls.forEach(el => el.style.display = 'none');
+            } catch (e) {}
+        };
+    </script>
+</body>
+</html>
